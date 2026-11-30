@@ -1,6 +1,6 @@
 {
  "note": "Паспорта тем servercalc.ru по методу журнала (07.11.2026). Регламент: content/news/README.md, раздел «Метод журнала». Таблица для людей: Google Диск AXE NEW/Royalties/ServerCalc - паспорта тем.xlsx. Один query = одна страница, проверяет scripts/check-content.mjs",
- "updated": "2026-11-25",
+ "updated": "2026-11-30",
  "waves": {
   "1": "2026-11-09",
   "2": "2026-11-16",
@@ -128,10 +128,10 @@
    "rubric": "Акции и промокоды",
    "target": "/akcii/aeza",
    "cta": "Кнопка Aéza с кодом",
-   "wave": 5,
-   "waveStart": "2026-12-07",
+   "wave": 7,
+   "waveStart": "2026-12-21",
    "status": "planned",
-   "note": "Только если у нас есть код Aéza, вопрос Антону"
+   "note": "Только если у нас есть код Aéza, вопрос Антону. 30.11.2026: своего кода в data/promos.json нет, перенесено с волны 5 на 7"
   },
   {
    "id": "ru-006",
@@ -147,10 +147,10 @@
    "rubric": "Акции и промокоды",
    "target": "/akcii/vdsina",
    "cta": "Кнопка VDSina с кодом",
-   "wave": 5,
-   "waveStart": "2026-12-07",
+   "wave": 7,
+   "waveStart": "2026-12-21",
    "status": "planned",
-   "note": "Только если есть код, вопрос Антону"
+   "note": "Только если есть код, вопрос Антону. 30.11.2026: своего кода в data/promos.json нет, перенесено с волны 5 на 7"
   },
   {
    "id": "ru-007",
@@ -1409,8 +1409,9 @@
    "cta": "Калькулятор «3 сайта WordPress»",
    "wave": 3,
    "waveStart": "2026-11-23",
-   "status": "planned",
-   "note": ""
+   "status": "done",
+   "note": "",
+   "published": "2026-11-24"
   },
   {
    "id": "ru-073",
