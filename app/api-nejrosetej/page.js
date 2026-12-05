@@ -138,7 +138,7 @@ export default function ApiPage() {
             ))}
           </div>
           <p className="faint mt">
-            Цены сняты с сайтов Polza AI, AITunnel и BotHub {ruDate(A.verifiedAt)}, Timeweb Cloud 1 ноября 2026. Агрегаторы меняют цены часто, итог показывает их кабинет
+            Цены сняты с сайта AITunnel {ruDate(A.verifiedAt)}, Timeweb Cloud 1 ноября 2026. Сервисы меняют цены часто, итог показывает их кабинет
           </p>
         </div>
       </section>
