@@ -164,6 +164,13 @@
   },
   "spaceweb": {
    "mir": true
+  },
+  "regru": {
+   "mir": true,
+   "sbp": true,
+   "crypto": false,
+   "paypal": false,
+   "card": true
   }
  }
 }
