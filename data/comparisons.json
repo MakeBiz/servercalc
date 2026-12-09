@@ -13,6 +13,11 @@
     { "slug": "adminvps-ili-hostes", "a": "adminvps", "b": "hostes" },
     { "slug": "aeza-ili-hostes", "a": "aeza", "b": "hostes" },
     { "slug": "hostes-ili-hostman", "a": "hostes", "b": "hostman" },
-    { "slug": "timeweb-ili-hostman", "a": "timeweb", "b": "hostman" }
+    { "slug": "timeweb-ili-hostman", "a": "timeweb", "b": "hostman" },
+    { "slug": "fornex-ili-hostman", "a": "fornex", "b": "hostman" },
+    { "slug": "timeweb-ili-spaceweb", "a": "timeweb", "b": "spaceweb" },
+    { "slug": "adminvps-ili-spaceweb", "a": "adminvps", "b": "spaceweb" },
+    { "slug": "fornex-ili-ishosting", "a": "fornex", "b": "ishosting" },
+    { "slug": "adminvps-ili-hostman", "a": "adminvps", "b": "hostman" }
   ]
 }
