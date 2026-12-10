@@ -376,7 +376,7 @@
       "panel": true,
       "ddos": true,
       "backup": true,
-      "hourly": false,
+      "hourly": true,
       "testPeriod": false
     },
     "description": "Крупный российский регистратор и хостер. Удобен, когда домен, хостинг и сервер нужны в одном кабинете, с закрывающими документами",
@@ -396,7 +396,7 @@
       "note": "Партнёрка подтверждена. Ссылка «VPS VIP» из кабинета, только для сайта (в Директе свои ссылки)",
       "payoutInternal": "от 200 ₽, только рублёвый счёт банка РФ"
     },
-    "verifiedAt": "2026-12-09"
+    "verifiedAt": "2026-12-11"
   },
   {
     "slug": "fornex",
@@ -1371,5 +1371,52 @@
       "payoutInternal": "—"
     },
     "verifiedAt": "2026-11-18"
+  },
+  {
+    "slug": "fozzy",
+    "name": "Fozzy",
+    "color": "#E8541E",
+    "country": "INT",
+    "affiliateStatus": "active",
+    "url": "https://fozzy.com/aff.php?aff=19132",
+    "site": "https://fozzy.com",
+    "geos": [
+      "eu"
+    ],
+    "tasks": [
+      "sajt",
+      "magazin",
+      "telegram-bot",
+      "dev"
+    ],
+    "virtualization": [
+      "KVM"
+    ],
+    "features": {
+      "panel": true,
+      "ddos": true,
+      "backup": false,
+      "hourly": false,
+      "testPeriod": false
+    },
+    "description": "Зарубежный хостинг с сайтом на русском и оплатой в долларах. Linux VPS на SSD от $14,95 в месяц: 2 ядра, 2 ГБ памяти и 45 ГБ диска, трафик от 3 ТБ включён. Есть готовые серверы с ISPmanager, BitrixVM и Windows",
+    "pros": [
+      "Трафик включён в тариф: от 3 ТБ в месяц",
+      "Готовые образы с ISPmanager Lite, BitrixVM и WordPress",
+      "Скидка при оплате за год"
+    ],
+    "cons": [
+      "Цены в долларах",
+      "Младший тариф сразу на 2 ГБ памяти, дешёвых конфигураций нет",
+      "Администрирование платное, $16 в месяц"
+    ],
+    "affiliate": {
+      "rate": "25-50% от суммы заказа",
+      "term": "с заказа и продлений",
+      "cookie": "не раскрыт",
+      "note": "Реф-ссылка от Антона 10.12.2026: fozzy.com/aff.php?aff=19132. Тарифы сверены 11.12.2026 на fozzy.com/ru/linuxvps.shtml",
+      "payoutInternal": "условия в кабинете"
+    },
+    "verifiedAt": "2026-12-11"
   }
 ]
