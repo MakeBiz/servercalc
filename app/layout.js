@@ -34,10 +34,7 @@ export const metadata = {
       ? { yandex: [SITE.yandexVerification, SITE.yandexVerification2].filter(Boolean) }
       : {}),
     other: {
-      'regru-verification': [
-        '3a51096cff0cd839dea9ebbbf75e66cf2724678e40ffd07efb25e8f911eeaa71',
-        '916528e50c255695f9722aaa9c0ca8470ec62d9f6f56c51641c76f8f350eec12',
-      ],
+      'regru-verification': '916528e50c255695f9722aaa9c0ca8470ec62d9f6f56c51641c76f8f350eec12',
     },
   },
   alternates: { canonical: '/' },
