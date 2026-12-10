@@ -115,7 +115,7 @@ if (nonPartners.length === 0) {
 const regru = pages.get('/provajdery/regru') || '';
 if (HIDDEN.has('regru')) {
   console.log('  Reg.ru скрыт в кабинете, проверка метки пропущена');
-} else if (/reg\.ru[^"']*utm_source=servercalc/.test(regru)) {
+} else if (/reg\.(ru|cloud)[^"']*utm_source=servercalc/.test(regru)) {
   console.log('  Reg.ru: партнёрская ссылка с меткой на месте');
 } else {
   fail('Reg.ru: партнёрка подтверждена, а метки на ссылке нет');

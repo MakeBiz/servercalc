@@ -28,9 +28,18 @@ export const metadata = {
   robots: { index: true, follow: true },
   // Подтверждение прав в Яндекс Вебмастере. Код привязан к домену и лежит
   // в data/site.json: при смене домена меняется там же, а не в разметке
-  ...(SITE.yandexVerification
-    ? { verification: { yandex: [SITE.yandexVerification, SITE.yandexVerification2].filter(Boolean) } }
-    : {}),
+  // regru-verification: подтверждение сайта в партнёрской программе Рег.ру (Антон 11.12.2026)
+  verification: {
+    ...(SITE.yandexVerification
+      ? { yandex: [SITE.yandexVerification, SITE.yandexVerification2].filter(Boolean) }
+      : {}),
+    other: {
+      'regru-verification': [
+        '3a51096cff0cd839dea9ebbbf75e66cf2724678e40ffd07efb25e8f911eeaa71',
+        '916528e50c255695f9722aaa9c0ca8470ec62d9f6f56c51641c76f8f350eec12',
+      ],
+    },
+  },
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
