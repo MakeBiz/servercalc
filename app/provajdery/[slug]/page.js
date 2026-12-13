@@ -5,6 +5,9 @@ import PageHead from '@/components/PageHead';
 import Toc from '@/components/Toc';
 import OutLink from '@/components/OutLink';
 import { withRef, refRel } from '@/lib/reflink';
+import ProviderPromo from '@/components/ProviderPromo';
+import { promoFor } from '@/lib/promos';
+import { PROMO_TEXTS } from '@/lib/promo-texts';
 import JsonLd from '@/components/JsonLd';
 import Freshness from '@/components/Freshness';
 import TaskIcon from '@/components/TaskIcon';
@@ -85,6 +88,27 @@ export default async function ProviderPage({ params }) {
   // 28.11.2026: дата сверки цен именно этого провайдера, а не всей базы
   const pricedAt = latest(plans.map((p) => p.verifiedAt));
 
+  // 14.12.2026 (Антон 13.12, только Timeweb): вопросы «есть ли промокод» и «сколько стоит в месяц»
+  // считаются из акции и каталога при сборке, поэтому не стареют. Включаются вместе с блоком промокода
+  const livePromo = promoFor(slug);
+  const pt = PROMO_TEXTS[slug];
+  const extraFaq = [];
+  if (livePromo && pt) {
+    extraFaq.push({
+      q: `Есть ли промокод ${provider.name}?`,
+      a: `Да, ${livePromo.code}: ${provider.name} добавляет к первому пополнению баланса столько же, то есть +100%. Код активируется один раз, при первом пополнении. Условия сверены ${ruDate(livePromo.verifiedAt)}, срок окончания не объявлен. Как применить и сколько это в рублях на тарифах, разобрали на странице промокода ${provider.name}.`,
+    });
+    const sorted = [...plans].filter((p) => p.billing !== 'hour').sort((x, y) => x.priceRub - y.priceRub);
+    const msk = sorted.find((p) => p.location === 'Москва');
+    if (sorted[0]) {
+      const c = sorted[0];
+      extraFaq.push({
+        q: `Сколько стоит ${provider.name} в месяц?`,
+        a: `Самый доступный облачный сервер ${provider.name} в нашем каталоге стоит ${price(c.priceRub)} в месяц: ${c.name}, ${c.cpu} ядро, ${c.ram} ГБ памяти, ${c.disk} ГБ ${c.diskType}, ${c.location}.${msk && msk.id !== c.id ? ` В Москве вход от ${price(msk.priceRub)} (${msk.name}).` : ''} Цены сверены ${ruDate(pricedAt)}. Деньги списываются с баланса почасово, минимальный платёж ${price(pt.minPayment)}, при оплате вперёд скидка: ${pt.periodDiscounts} (справка ${provider.name}, ${ruDate(pt.docsCheckedAt)}).`,
+      });
+    }
+  }
+
   return (
     <>
       <JsonLd
@@ -152,7 +176,11 @@ export default async function ProviderPage({ params }) {
             Сравнить с другими
           </Link>
         </div>
-        {promo && (
+        {/* 14.12.2026: у провайдеров со своей страницей акции (сейчас только Timeweb) вместо строки
+            «Акция» заметный блок с промокодом, кнопкой и ссылкой «как применить» */}
+        {promoFor(slug) ? (
+          <ProviderPromo provider={provider} campaign={`${CAMPAIGN.providerPage}_promo`} />
+        ) : promo && (
           <p className="mt" style={{ maxWidth: 640, margin: '12px 0 0' }}>
             <span className="badge badge-brass">Акция</span> {promo.title}. <Link href={`/akcii/#${promo.id}`}>Условия</Link>
           </p>
@@ -169,7 +197,7 @@ export default async function ProviderPage({ params }) {
       <Toc
         items={[
           articleOf(slug) && { id: 'obzor', label: 'Обзор' },
-          articleOf(slug)?.faq?.length > 0 && { id: 'faq', label: 'Частые вопросы' },
+          (articleOf(slug)?.faq?.length > 0 || extraFaq.length > 0) && { id: 'faq', label: 'Частые вопросы' },
           servicesOf(slug).length > 0 && { id: 'servisy', label: 'Сервисы и цены' },
           { id: 's-tarify', label: 'Тарифы в базе' },
         ]}
@@ -413,7 +441,7 @@ export default async function ProviderPage({ params }) {
         </section>
       )}
 
-      <ProviderFaqAlt provider={provider} />
+      <ProviderFaqAlt provider={provider} extraFaq={extraFaq} />
 
       <section className="section-tight paper-alt">
         <div className="wrap">

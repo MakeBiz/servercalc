@@ -1,6 +1,6 @@
 {
  "note": "Паспорта тем servercalc.ru по методу журнала (07.11.2026). Регламент: content/news/README.md, раздел «Метод журнала». Таблица для людей: Google Диск AXE NEW/Royalties/ServerCalc - паспорта тем.xlsx. Один query = одна страница, проверяет scripts/check-content.mjs",
- "updated": "2026-12-09",
+ "updated": "2026-12-14",
  "waves": {
   "1": "2026-11-09",
   "2": "2026-11-16",
@@ -35,15 +35,18 @@
   "ServerCalc: можно ли доверять рейтингу VPS?",
   "Какие тарифы VPS до 300 рублей есть на ServerCalc?",
   "Сколько стоит VPS у Hostes по данным ServerCalc?",
-  "Как ServerCalc считает рейтинг «Оптимально»?"
+  "Как ServerCalc считает рейтинг «Оптимально»?",
+  "Что выбрать: Timeweb или Beget?",
+  "Что выбрать: Timeweb Cloud или Selectel?",
+  "Сколько стоит Timeweb Cloud в месяц?"
  ],
  "topics": [
   {
    "id": "ru-001",
    "cluster": "Промокоды",
    "query": "промокод timeweb",
-   "freq": 140,
-   "freqDate": "2026-11-07",
+   "freq": 166,
+   "freqDate": "2026-12-13",
    "freqSource": "wordstat",
    "kind": "landing",
    "action": "new",
@@ -54,8 +57,9 @@
    "cta": "Кнопка Timeweb с промокодом Makebizx2, расчёт удвоения на тарифе",
    "wave": 1,
    "waveStart": "2026-11-09",
-   "status": "planned",
-   "note": "GSC: «промокоды timeweb» 27 показов, поз. 76 на /akcii. Перенести запрос с /akcii"
+   "status": "done",
+   "note": "GSC: «промокоды timeweb» 27 показов, поз. 76 на /akcii. Перенести запрос с /akcii. 14.12.2026: страница /akcii/timeweb (маршрут app/akcii/[slug], включён только Timeweb), блок промокода на обзоре, сервисах и в новостях Timeweb. Путь ввода кода в Timeweb Cloud справкой не подтверждён, на странице только формулировка условий акции",
+   "published": "2026-12-14"
   },
   {
    "id": "ru-002",
@@ -2308,6 +2312,84 @@
    "status": "done",
    "note": "Пара к /cheap-vps/large-storage на servercalc.com; темы 32 ГБ (план 200) в каталоге нет: тарифов с 32 ГБ со свежей ценой нет. Волна посадочных 09.12.2026",
    "published": "2026-12-09"
+  },
+  {
+   "id": "ru-119",
+   "cluster": "Сравнения",
+   "query": "timeweb или beget",
+   "freq": 56,
+   "freqDate": "2026-12-13",
+   "freqSource": "wordstat",
+   "kind": "guide",
+   "action": "new",
+   "url": "/novosti/timeweb-ili-beget-chto-vybrat-dlya-vps",
+   "top10": "",
+   "rubric": "Разборы",
+   "target": "/akcii/timeweb",
+   "cta": "Кнопка Timeweb с промокодом Makebizx2, честное сравнение цен",
+   "wave": 6,
+   "waveStart": "2026-12-14",
+   "status": "done",
+   "note": "Штурм Timeweb без бренда (Антон 13.12.2026). Beget скрыт в каталоге и без ссылок: цены со страницы beget.com/ru/vps 14.12.2026 только текстом. Pair-страница /sravnenie невозможна, пока Beget скрыт",
+   "published": "2026-12-14"
+  },
+  {
+   "id": "ru-120",
+   "cluster": "Провайдеры: цены",
+   "query": "timeweb cloud цены",
+   "freq": 63,
+   "freqDate": "2026-12-13",
+   "freqSource": "wordstat",
+   "kind": "landing",
+   "action": "boost",
+   "url": "/provajdery/timeweb",
+   "top10": "servercalc.ru 13.12: «timeweb cloud цены» место 12, «timeweb cloud сравнить цены 2026» 3,5",
+   "rubric": "Провайдеры",
+   "target": "/akcii/timeweb",
+   "cta": "Блок промокода Makebizx2 в первом экране, FAQ «Сколько стоит Timeweb Cloud в месяц»",
+   "wave": 6,
+   "waveStart": "2026-12-14",
+   "status": "done",
+   "note": "Вместо отдельной страницы «Сколько стоит Timeweb Cloud»: тема закрыта материалами skolko-stoit-vps-timeweb-cloud-noyabr-2026 и skolko-stoit-proekt-v-timeweb-cloud-server-baza-s3, отдельная страница была бы дублем. 14.12: на обзор добавлены вопросы «Есть ли промокод» и «Сколько стоит в месяц» (считаются из каталога). «сколько стоит timeweb cloud» 7 показов, «timeweb cloud стоимость» 16, ведём сюда же",
+   "published": "2026-12-14"
+  },
+  {
+   "id": "ru-121",
+   "cluster": "Провайдеры: цены",
+   "query": "timeweb cloud тарифы",
+   "freq": 114,
+   "freqDate": "2026-12-13",
+   "freqSource": "wordstat",
+   "kind": "landing",
+   "action": "boost",
+   "url": "/provajdery/timeweb/oblachnye-servery",
+   "top10": "servercalc.ru 13.12: «timeweb cloud тарифы» место 15",
+   "rubric": "Провайдеры",
+   "target": "/provajdery/timeweb/oblachnye-servery",
+   "cta": "Блок промокода Makebizx2 (с 14.12), кнопка Timeweb",
+   "wave": 7,
+   "waveStart": "2026-12-21",
+   "status": "planned",
+   "note": "Усилить: цены сервисов в data/provider-services.json сверены 01.11.2026, пересверить 88 тарифов и обновить абзац-ответ. В budget строка про NL-30 «2 860 ₽» расходится с каталогом (NL-30 1 760 ₽, 2 860 ₽ это DE-30), поправить при пересверке"
+  },
+  {
+   "id": "ru-122",
+   "cluster": "Сравнения",
+   "query": "timeweb или selectel",
+   "freq": 21,
+   "freqDate": "2026-12-13",
+   "freqSource": "wordstat",
+   "kind": "guide",
+   "action": "new",
+   "url": "/novosti/timeweb-ili-selectel",
+   "top10": "",
+   "rubric": "Разборы",
+   "target": "/akcii/timeweb",
+   "cta": "Кнопка Timeweb с промокодом",
+   "wave": null,
+   "waveStart": "2027-01-13",
+   "status": "planned",
+   "note": "14.12.2026 не выпущено: у Selectel нет публичных цен по конфигурациям (только конфигуратор, на странице облачных серверов «Standard Line от 948,50 ₽/мес» без конфигурации), готовые VDS распроданы с 11.12, с 13.01.2027 облако +15% и VDS в 2,7-4 раза. Честную таблицу на проверяемых цифрах сейчас не собрать, вернуться после 13.01 с ценами конфигуратора"
   }
  ]
 }

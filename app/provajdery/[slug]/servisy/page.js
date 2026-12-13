@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import PageHead from '@/components/PageHead';
 import OutLink from '@/components/OutLink';
 import JsonLd from '@/components/JsonLd';
+import ProviderPromo from '@/components/ProviderPromo';
 import { getProvider, minPriceOf, plansOf } from '@/lib/data';
 import { SERVICE_PROVIDERS, serviceBlock, servicesByGroup, servicesOf, fromLabel } from '@/lib/provider-services';
 import { price, ruDate } from '@/lib/format';
@@ -101,6 +102,7 @@ export default async function ServicesHub({ params }) {
         <p className="disclosure" style={{ maxWidth: 640 }}>
           Переход партнёрский: если вы оформите услугу, мы получим вознаграждение. Цена для вас при этом не меняется
         </p>
+        <ProviderPromo provider={provider} campaign="svc_hub_promo" />
       </PageHead>
 
       <section className="section paper">

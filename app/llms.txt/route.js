@@ -10,6 +10,7 @@ import { PAIRS, pairTitle } from '@/lib/compare';
 import { bonusPartnersText } from '@/lib/data';
 import { PARTNER_BONUS } from '@/lib/quality';
 import { allPosts } from '@/lib/news';
+import { PROMO_PAGE_PROVIDERS, promoFor, PROMOS, HAS_PROMOS } from '@/lib/promos';
 
 /**
  * llms.txt — визитка сайта для AI-поисковиков (ChatGPT, Perplexity, Яндекс Нейро).
@@ -101,6 +102,15 @@ export function GET() {
     ...PROXY.providers.map((p) => link(p.h1, `/proxy/${p.slug}`, p.short)),
     link(LLM_API.h1, '/api-nejrosetej', LLM_API.answer),
     '',
+    // 14.12.2026: акции и свои страницы промокодов, только свежие
+    ...(HAS_PROMOS
+      ? [
+          '## Акции и промокоды',
+          link('Акции и промокоды VPS-провайдеров', '/akcii', `${PROMOS.length} проверенных акций с датой сверки`),
+          ...PROMO_PAGE_PROVIDERS.filter((s) => promoFor(s)).map((s) => { const p = promoFor(s); return link(`Промокод ${p.provider.name} ${p.code}`, `/akcii/${s}`, `${p.short || p.title}, как применить и сколько это в рублях на тарифах, условия сверены ${dmy(p.verifiedAt)}`); }),
+          '',
+        ]
+      : []),
     '## Новости рынка',
     link('Новости рынка', '/novosti', 'что происходит на рынке VPS, хостинга и цен'),
     link('Журнал', '/zhurnal', 'разборы: как выбрать VPS, сколько ресурсов нужно, налоги и документы'),

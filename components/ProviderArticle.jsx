@@ -96,8 +96,10 @@ function alternatives(provider) {
     .map((x) => x.p);
 }
 
-export function ProviderFaqAlt({ provider }) {
-  const a = articleOf(provider.slug);
+export function ProviderFaqAlt({ provider, extraFaq = [] }) {
+  const base = articleOf(provider.slug);
+  // 14.12.2026: вопросы, посчитанные из каталога и акций (промокод, цена в месяц), добавляются к вопросам обзора
+  const a = base ? { ...base, faq: [...(base.faq || []), ...extraFaq] } : null;
   const alts = alternatives(provider);
   const pairs = pairsOf(provider.slug);
   return (

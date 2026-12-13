@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import PageHead from '@/components/PageHead';
 import JsonLd from '@/components/JsonLd';
 import OutLink from '@/components/OutLink';
+import ProviderPromo from '@/components/ProviderPromo';
 import { allPosts, getPost, rubricName } from '@/lib/news';
 import { getProvider, minPriceOf } from '@/lib/data';
 import { price, ruDate } from '@/lib/format';
@@ -128,6 +129,7 @@ export default async function PostPage({ params }) {
                   Подобрать сервер
                 </Link>
               </div>
+              <ProviderPromo provider={provider} campaign={`news_${provider.slug}_promo`} content={slug} />
               <p className="disclosure">
                 {provider.affiliateStatus === 'active'
                   ? (partnerBonus(provider.slug)

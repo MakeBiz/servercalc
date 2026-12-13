@@ -9,6 +9,7 @@ import { CHEAP_SLUGS, cheapPage } from '@/lib/cheap-pages';
 import { allServicePages } from '@/lib/provider-services';
 import { PROXY, LLM_API } from '@/lib/partners-extra';
 import { SITE_URL } from '@/lib/site';
+import { PROMO_PAGE_PROVIDERS } from '@/lib/promos';
 
 /**
  * HTML-карта сайта (04.11.2026): все адреса из sitemap.xml ссылками на одной странице,
@@ -56,6 +57,7 @@ function labels() {
   allServicePages().forEach((s) => (m[`/provajdery/${s.provider}/${s.slug}`] = s.h1));
   [...new Set(allServicePages().map((s) => s.provider))].forEach((p) => (m[`/provajdery/${p}/servisy`] = 'Все сервисы с ценами'));
   PROXY.providers.forEach((p) => (m[`/proxy/${p.slug}`] = p.h1));
+  PROMO_PAGE_PROVIDERS.forEach((s) => (m[`/akcii/${s}`] = `Промокод ${PROVIDERS.concat(PAGE_PROVIDERS).find((p) => p.slug === s)?.name || s}`));
   allPosts().forEach((p) => (m[`/novosti/${p.slug}`] = p.title));
   return m;
 }
@@ -67,6 +69,7 @@ const GROUPS = [
   ['Дешёвые VPS и способы оплаты', (p) => p.startsWith('/deshevye-vps/') || p.startsWith('/vps-s-oplatoj/')],
   ['Провайдеры', (p) => /^\/provajdery\/[^/]+$/.test(p)],
   ['Сервисы провайдеров кроме VPS', (p) => /^\/provajdery\/[^/]+\/[^/]+$/.test(p)],
+  ['Акции и промокоды', (p) => p.startsWith('/akcii/')],
   ['Сравнения', (p) => p.startsWith('/sravnenie/')],
   ['Прокси и API нейросетей', (p) => p.startsWith('/proxy') || p.startsWith('/api-nejrosetej')],
   ['Новости и разборы', (p) => p.startsWith('/novosti') || p.startsWith('/zhurnal')],

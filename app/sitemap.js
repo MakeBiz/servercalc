@@ -1,6 +1,6 @@
 import { PAGE_PROVIDERS, TASKS, ALL_GEO_PAGES } from '@/lib/data';
 import { allPosts } from '@/lib/news';
-import { HAS_PROMOS } from '@/lib/promos';
+import { HAS_PROMOS, PROMO_PAGE_PROVIDERS, promoFor } from '@/lib/promos';
 import { PAIRS } from '@/lib/compare';
 import { absUrl } from '@/lib/site';
 import { PAY_METHODS } from '@/lib/payments';
@@ -9,7 +9,7 @@ import { SERVICE_PROVIDERS, allServicePages } from '@/lib/provider-services';
 import { PROXY } from '@/lib/partners-extra';
 import {
   DOC_DATES, catalogDate, providerDate, pairDate, taskDate, geoDate, cheapDate, payDate,
-  serviceDate, proxyDate, llmApiDate, promoDate, postsDate, indexDate,
+  serviceDate, proxyDate, llmApiDate, promoDate, promoPageDate, postsDate, indexDate,
 } from '@/lib/page-dates';
 
 /**
@@ -49,6 +49,10 @@ export default function sitemap() {
     ...(HAS_PROMOS
       ? [{ url: absUrl('/akcii'), priority: 0.8, changeFrequency: 'daily', lastModified: new Date(promoDate()) }]
       : []),
+    // свои страницы акций провайдеров (14.12.2026): только пока акция свежая
+    ...PROMO_PAGE_PROVIDERS.filter((s) => promoFor(s)).map((s) => ({
+      url: absUrl(`/akcii/${s}`), priority: 0.85, changeFrequency: 'weekly', lastModified: new Date(promoPageDate(s)),
+    })),
     { url: absUrl('/metodologiya'), priority: 0.6, changeFrequency: 'monthly', lastModified: doc('metodologiya') },
     { url: absUrl('/o-proekte'), priority: 0.5, changeFrequency: 'monthly', lastModified: doc('o-proekte') },
     { url: absUrl('/politika-konfidencialnosti'), priority: 0.3, changeFrequency: 'yearly', lastModified: doc('politika-konfidencialnosti') },

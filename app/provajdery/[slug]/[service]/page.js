@@ -4,6 +4,7 @@ import PageHead from '@/components/PageHead';
 import Toc from '@/components/Toc';
 import OutLink from '@/components/OutLink';
 import JsonLd from '@/components/JsonLd';
+import ProviderPromo from '@/components/ProviderPromo';
 import { getProvider } from '@/lib/data';
 import { allServicePages, getService, servicesOf, serviceBlock, fromLabel } from '@/lib/provider-services';
 import { ruDate } from '@/lib/format';
@@ -145,6 +146,7 @@ export default async function ServicePage({ params }) {
         <p className="disclosure" style={{ maxWidth: 640 }}>
           Переход партнёрский: если вы оформите услугу, мы получим вознаграждение. Цена для вас при этом не меняется
         </p>
+        <ProviderPromo provider={provider} campaign={`${campaign}_promo`} />
       </PageHead>
 
       <Toc

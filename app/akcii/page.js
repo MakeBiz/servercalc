@@ -3,7 +3,7 @@ import PageHead from '@/components/PageHead';
 import JsonLd from '@/components/JsonLd';
 import OutLink from '@/components/OutLink';
 import PromoCode from '@/components/PromoCode';
-import { PROMOS, PROMOS_HIDDEN, HAS_PROMOS } from '@/lib/promos';
+import { PROMOS, PROMOS_HIDDEN, HAS_PROMOS, promoFor } from '@/lib/promos';
 import { STATS } from '@/lib/data';
 import { plural, ruDate } from '@/lib/format';
 import { absUrl } from '@/lib/site';
@@ -31,7 +31,7 @@ export default function PromosPage() {
               '@type': 'ListItem',
               position: i + 1,
               name: `${p.provider.name}: ${p.title}`,
-              url: absUrl('/akcii'),
+              url: absUrl(promoFor(p.provider.slug)?.id === p.id ? `/akcii/${p.provider.slug}` : '/akcii'),
             })),
           }}
         />
@@ -111,6 +111,13 @@ export default function PromosPage() {
                       Обзор провайдера
                     </Link>
                   </div>
+                  {promoFor(p.provider.slug)?.id === p.id && (
+                    <p style={{ margin: '12px 0 0' }}>
+                      <Link href={`/akcii/${p.provider.slug}`} className="link-brass">
+                        Как применить код и сколько он даёт на тарифах {p.provider.name}
+                      </Link>
+                    </p>
+                  )}
 
                   <p className="faint" style={{ marginTop: 10, fontSize: '0.85rem' }}>
                     {p.validUntil ? `действует до ${ruDate(p.validUntil)}` : 'без объявленного срока окончания'}
