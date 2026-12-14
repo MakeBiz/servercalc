@@ -1,11 +1,11 @@
 ---
 title: "Сколько стоит VPS в Timeweb Cloud в ноябре 2026: линейки Premium, Ultra и High CPU в рублях"
-seoTitle: "Сколько стоит VPS в Timeweb Cloud в ноябре 2026: Premium, Ultra, High CPU"
+seoTitle: "VPS в Timeweb Cloud от 1 380 ₽ в месяц: 88 тарифов на 1 ноября 2026"
 date: 2026-11-01
 rubric: ceny
 provider: timeweb
 tasks: [sajt, 1c-bitrix, telegram-bot]
-description: "88 тарифов облачных серверов Timeweb Cloud на 1 ноября 2026: от 1 380 ₽ в Москве, чем отличаются Premium, Ultra и High CPU и сколько стоит IPv4"
+description: "88 тарифов Timeweb Cloud на 1 ноября 2026: VPS от 1 380 ₽ в Москве, 2 ядра и 4 ГБ от 3 840 ₽, чем отличаются Premium, Ultra и High CPU"
 author: Редакция ServerCalc
 ---
 
