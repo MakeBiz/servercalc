@@ -30,6 +30,7 @@ import { PROMOS } from '@/lib/promos';
 import { price, plural, ruDate, termShort, monthYear } from '@/lib/format';
 import { absUrl, seoTitle } from '@/lib/site';
 import { latest } from '@/lib/page-dates';
+import { providerMeta } from '@/lib/provider-meta';
 import { pairsOf, pairTitle } from '@/lib/compare';
 import { servicesOf, fromLabel } from '@/lib/provider-services';
 
@@ -62,6 +63,10 @@ export async function generateMetadata({ params }) {
   // Метод журнала, замер 07.11.2026: брендовые запросы на 4-10 месте и 0 кликов, поэтому цифра в title.
   // 28.11.2026: в title и description то, чего нет на сайте самого провайдера: месяц сверки цен,
   // промокод или с кем сравнить. Месяц берётся из даты последней сверки тарифов, а не из календаря
+  const own = min ? providerMeta(slug, plans, priced) : null;
+  if (own) {
+    return { title: seoTitle(own.title), description: own.description, alternates: { canonical: `/provajdery/${slug}` } };
+  }
   return {
     title: min
       ? seoTitle(`${provider.name}: цены VPS на ${monthYear(priced)} от ${price(min)}/мес, ${promo ? 'промокод' : 'аналоги'} и обзор`)

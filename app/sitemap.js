@@ -118,7 +118,7 @@ export default function sitemap() {
     })),
     ...allServicePages().map((s) => ({
       url: absUrl(`/provajdery/${s.provider}/${s.slug}`),
-      lastModified: new Date(serviceDate(s.provider)),
+      lastModified: new Date(serviceDate(s.provider, s.slug)),
       changeFrequency: 'weekly',
       priority: 0.7,
     })),

@@ -7,6 +7,7 @@ import JsonLd from '@/components/JsonLd';
 import ProviderPromo from '@/components/ProviderPromo';
 import { getProvider } from '@/lib/data';
 import { allServicePages, getService, servicesOf, serviceBlock, fromLabel } from '@/lib/provider-services';
+import { promoFor } from '@/lib/promos';
 import { ruDate } from '@/lib/format';
 import { absUrl } from '@/lib/site';
 
@@ -22,7 +23,8 @@ export async function generateMetadata({ params }) {
   if (!s) return {};
   return {
     title: { absolute: s.title },
-    description: s.description,
+    // 15.12.2026: описание с промокодом только пока акция свежая, иначе обычное
+    description: (s.descriptionPromo && promoFor(slug) ? s.descriptionPromo : s.description),
     alternates: { canonical: `/provajdery/${slug}/${service}` },
   };
 }
@@ -88,6 +90,7 @@ export default async function ServicePage({ params }) {
   const from = fromLabel(s);
   const campaign = `svc_${service}`;
   const url = absUrl(`/provajdery/${slug}/${service}/`);
+  const checked = s.verifiedAt || block.verifiedAt;
 
   return (
     <>
@@ -131,7 +134,7 @@ export default async function ServicePage({ params }) {
         badges={
           <>
             {from && <span className="badge badge-brass">{from}</span>}
-            <span className="badge">цены на {ruDate(block.verifiedAt)}</span>
+            <span className="badge">цены на {ruDate(checked)}</span>
           </>
         }
       >
@@ -251,7 +254,7 @@ export default async function ServicePage({ params }) {
             ))}
           </div>
           <div className="notice mt">
-            <strong>Где брали цифры.</strong> Цены и условия сняты с официального сайта {provider.name} ({s.source.replace('https://', '')}) {ruDate(block.verifiedAt)}. Провайдер может поменять их без предупреждения, итог перед оплатой показывает его панель
+            <strong>Где брали цифры.</strong> Цены и условия сняты с официального сайта {provider.name} ({s.source.replace('https://', '')}) {ruDate(checked)}. Провайдер может поменять их без предупреждения, итог перед оплатой показывает его панель
           </div>
         </div>
       </section>

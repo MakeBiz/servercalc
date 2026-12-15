@@ -111,7 +111,7 @@ export default async function ServicesHub({ params }) {
             <span className="label">Сводная таблица</span>
           </div>
           <h2>Сколько стоит каждый сервис {provider.name}</h2>
-          <p className="faint" style={{ marginBottom: 20 }}>Минимальная цена с официального сайта на {ruDate(block.verifiedAt)}</p>
+          <p className="faint" style={{ marginBottom: 20 }}>Минимальная цена с официального сайта на {ruDate(block.verifiedAt)}{all.filter((s) => s.verifiedAt && s.verifiedAt !== block.verifiedAt).map((s) => `, ${s.menu.toLowerCase()} на ${ruDate(s.verifiedAt)}`).join('')}</p>
           <div className="tbl-wrap">
             <div className="tbl-scroll">
               <table className="tbl">

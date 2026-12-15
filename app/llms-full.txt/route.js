@@ -91,7 +91,7 @@ export function GET() {
       out.push(`### ${s.h1}`, absUrl(`/provajdery/${ps}/${s.slug}/`), s.answer);
       s.budget.forEach((t) => out.push(t));
       s.faq.forEach((x) => out.push(`- ${x.q} ${x.a}`));
-      out.push(`Сверено с официальным сайтом ${dmy(block.verifiedAt)}.`, '');
+      out.push(`Сверено с официальным сайтом ${dmy(s.verifiedAt || block.verifiedAt)}.`, '');
     }
   }
 
