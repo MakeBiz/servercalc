@@ -3,7 +3,7 @@ import PageHead from '@/components/PageHead';
 import ProviderCard from '@/components/ProviderCard';
 import JsonLd from '@/components/JsonLd';
 import FaqBlock from '@/components/FaqBlock';
-import { PROVIDERS, STATS, minPriceOf, plansOf, sortForProvidersPage } from '@/lib/data';
+import { PROVIDERS, PAGE_PROVIDERS, STATS, isPageOnly, minPriceOf, plansOf, sortForProvidersPage } from '@/lib/data';
 import { CAMPAIGN } from '@/lib/utm';
 import { plural, ruDate } from '@/lib/format';
 import { absUrl } from '@/lib/site';
@@ -16,6 +16,9 @@ export const metadata = {
 };
 
 export default function ProvidersPage() {
+  // Провайдеры «только страница» (pageOnly) в подборе и списках не стоят, но обзор у них есть.
+  // Без ссылки отсюда страница остаётся сиротой: на /provajdery/racknerd/ не вела ни одна ссылка (аудит 17.12.2026)
+  const pageOnly = PAGE_PROVIDERS.filter((p) => isPageOnly(p.slug));
   const ru = PROVIDERS.filter((p) => p.country === 'RU');
   const intl = PROVIDERS.filter((p) => p.country !== 'RU');
   const provs = `${PROVIDERS.length} ${plural(PROVIDERS.length, 'провайдер', 'провайдера', 'провайдеров')}`;
@@ -110,6 +113,17 @@ export default function ProvidersPage() {
             базе. В подборе на главной порядок задают только условия запроса и цена. Всего в
             базе {PROVIDERS.reduce((n, p) => n + plansOf(p.slug).length, 0)} проверенных тарифов
           </div>
+          {pageOnly.length > 0 && (
+            <p className="mt">
+              Отдельные обзоры провайдеров, которые не участвуют в подборе:{' '}
+              {pageOnly.map((p, i) => (
+                <span key={p.slug}>
+                  {i > 0 && ', '}
+                  <a href={`/provajdery/${p.slug}/`}>{p.name}</a>
+                </span>
+              ))}
+            </p>
+          )}
         </div>
       </section>
 

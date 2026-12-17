@@ -11,7 +11,7 @@
   [
    "/akcii/",
    "/deals/",
-   true
+   false
   ],
   [
    "/catalog/",
@@ -121,7 +121,7 @@
   [
    "/provajdery/adminvps/",
    "/providers/adminvps/",
-   true
+   false
   ],
   [
    "/provajdery/beget/",
@@ -136,7 +136,7 @@
   [
    "/provajdery/cloud4box/",
    "/providers/cloud4box/",
-   true
+   false
   ],
   [
    "/provajdery/datapacket/",
@@ -151,7 +151,7 @@
   [
    "/provajdery/firstvds/",
    "/providers/firstvds/",
-   true
+   false
   ],
   [
    "/provajdery/fornex/",
@@ -161,7 +161,7 @@
   [
    "/provajdery/hostes/",
    "/providers/hostes/",
-   true
+   false
   ],
   [
    "/provajdery/hostman/",
@@ -201,7 +201,7 @@
   [
    "/provajdery/timeweb/",
    "/providers/timeweb/",
-   true
+   false
   ],
   [
    "/provajdery/truehost/",
@@ -211,7 +211,7 @@
   [
    "/provajdery/vdsina/",
    "/providers/vdsina/",
-   true
+   false
   ],
   [
    "/provajdery/vpsdime/",
@@ -301,7 +301,7 @@
   [
    "/vps/oae/",
    "/vps-in/uae/",
-   true
+   false
   ],
   [
    "/vps/ssha/",

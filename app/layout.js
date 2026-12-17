@@ -56,6 +56,10 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ru">
+      <head>
+        {/* RSS-лента материалов (17.12.2026, аудит SEO и GEO): как на servercalc.com */}
+        <link rel="alternate" type="application/rss+xml" title="ServerCalc: новости и разборы" href="/feed.xml" />
+      </head>
       <body>
         <script
           dangerouslySetInnerHTML={{
