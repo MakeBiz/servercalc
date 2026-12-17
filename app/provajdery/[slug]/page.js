@@ -33,6 +33,7 @@ import { latest } from '@/lib/page-dates';
 import { providerMeta } from '@/lib/provider-meta';
 import { pairsOf, pairTitle } from '@/lib/compare';
 import { servicesOf, fromLabel } from '@/lib/provider-services';
+import ProviderPicks, { REBUILT_PROVIDERS, providerTaskRows, providerMarketRows } from '@/components/ProviderPicks';
 
 // Обрезка описания провайдера для description: по концу предложения, иначе по слову с многоточием.
 // До 09.11.2026 резали slice(0, 140) посреди слова («…базовая защ Что провайдер…»)
@@ -203,6 +204,8 @@ export default async function ProviderPage({ params }) {
         items={[
           articleOf(slug) && { id: 'obzor', label: 'Обзор' },
           (articleOf(slug)?.faq?.length > 0 || extraFaq.length > 0) && { id: 'faq', label: 'Частые вопросы' },
+          REBUILT_PROVIDERS.has(slug) && providerTaskRows(slug).length > 0 && { id: 'pod-zadachu', label: 'Тариф под задачу' },
+          REBUILT_PROVIDERS.has(slug) && providerMarketRows(slug).length > 0 && { id: 'protiv-rynka', label: 'Цена против рынка' },
           servicesOf(slug).length > 0 && { id: 'servisy', label: 'Сервисы и цены' },
           { id: 's-tarify', label: 'Тарифы в базе' },
         ]}
@@ -240,6 +243,8 @@ export default async function ProviderPage({ params }) {
       </section>
 
       <ProviderArticle provider={provider} />
+
+      <ProviderPicks slug={slug} />
 
       {servicesOf(slug).length > 0 && (
         <section className="section paper" id="servisy">
