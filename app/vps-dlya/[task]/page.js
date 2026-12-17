@@ -7,7 +7,7 @@ import Calculator from '@/components/Calculator';
 import ProviderCard from '@/components/ProviderCard';
 import JsonLd from '@/components/JsonLd';
 import TaskIcon from '@/components/TaskIcon';
-import { TASKS, getTask, providersForTask, minPriceOf, calculatorPayload, VISIBLE_PLANS, STATS } from '@/lib/data';
+import { TASKS, getTask, providersForTask, minPriceOf, calculatorPayload, VISIBLE_PLANS, STATS, getGeoByCode } from '@/lib/data';
 import { taskContent } from '@/lib/task-content';
 import { postsForTask, rubricName } from '@/lib/news';
 import { CAMPAIGN } from '@/lib/utm';
@@ -18,6 +18,9 @@ import { windowsLead, windowsFrom } from '@/lib/windows';
 import { cheapestForRow, windowsByProvider, separateLicenses } from '@/lib/sizing-prices';
 import { absUrl } from '@/lib/site';
 import { fitDescription } from '@/lib/seo';
+import ClientOnly from '@/components/ClientOnly';
+import { REBUILT_TASKS, taskPicks } from '@/lib/task-picks';
+import { taskExtra } from '@/lib/task-extra';
 
 export function generateStaticParams() {
   return TASKS.map((t) => ({ task: t.slug }));
@@ -62,7 +65,7 @@ export default async function TaskPage({ params }) {
   const cheapest = suited[0];
   const checked = checkedAt(suited, STATS.verifiedAt);
   const quick = taskAnswer(task, suited, providers, checked);
-  const lead = slug === 'windows' ? windowsLead(suited, checked) : taskLead(task, suited, VISIBLE_PLANS, checked, { what: task.leadWhat });
+
   // 08.11.2026: цена у каждой конфигурации и честное число провайдеров с подходящими тарифами
   const isWin = slug === 'windows';
   const taskPlans = VISIBLE_PLANS.filter((p) => providers.some((x) => x.slug === p.providerSlug));
@@ -72,6 +75,13 @@ export default async function TaskPage({ params }) {
   const extraFaq = sizingFaq(slug, content, rowPrices, checked);
   const faqAll = [...(content?.faq || []), ...extraFaq, ...(quick ? [quick.faq] : [])];
   const pageUrl = absUrl(`/vps-dlya/${slug}/`);
+  // 18.12.2026: свой отбор тарифов и свой текст на пересобранных страницах (вылет из Яндекса 14.12)
+  const rebuilt = REBUILT_TASKS.has(slug) && !task.noTariffs;
+  const picks = rebuilt ? taskPicks(slug) : [];
+  const extra = rebuilt ? taskExtra(slug) : null;
+  const pickProvs = new Set(picks.map((x) => x.plan.providerSlug));
+  const otherProvs = providers.filter((p) => !pickProvs.has(p.slug));
+  const lead = slug === 'windows' ? windowsLead(suited, checked) : taskLead(task, suited, VISIBLE_PLANS, checked, { what: task.leadWhat, picks: rebuilt ? picks.length : 0 });
 
   return (
     <>
@@ -116,7 +126,8 @@ export default async function TaskPage({ params }) {
           { id: 's-pochemu', label: 'Сколько ресурсов нужно' },
           isWin && winRows.length > 0 && { id: 's-windows', label: 'Цена с лицензией Windows' },
           { id: 's-podbor', label: 'Подбор сервера' },
-          { id: 's-tarify', label: task.noTariffs ? 'Цена сервера с GPU' : 'Подходящие тарифы' },
+          { id: 's-tarify', label: task.noTariffs ? 'Цена сервера с GPU' : rebuilt ? 'Наш отбор тарифов' : 'Подходящие тарифы' },
+          rebuilt && extra && { id: 's-oshibki', label: 'Частые ошибки' },
           { id: 's-provajdery', label: 'Провайдеры' },
           faqAll.length > 0 && { id: 's-faq', label: 'Частые вопросы' },
           related.length > 0 && { id: 's-chitat', label: 'Что почитать' },
@@ -249,11 +260,105 @@ export default async function TaskPage({ params }) {
             <span className="label label-brass">Подбор</span>
           </div>
           <h2 id="s-podbor" style={{ marginBottom: 24 }}>Подберём под {task.name.toLowerCase()}</h2>
-          <Calculator payload={payload} presetTask={slug} campaign={CAMPAIGN.task(slug)} />
+          {rebuilt ? (
+            <ClientOnly
+              fallback={
+                <p className="lead" style={{ color: 'inherit' }}>
+                  Подбор считает тарифы под {task.cpu} × {task.ram} ГБ в браузере.{' '}
+                  <Link href={`/catalog?ram=${task.ram}&cpu=${task.cpu}`}>Открыть подходящие тарифы в каталоге</Link>
+                </p>
+              }
+            >
+              <Calculator payload={payload} presetTask={slug} campaign={CAMPAIGN.task(slug)} />
+            </ClientOnly>
+          ) : (
+            <Calculator payload={payload} presetTask={slug} campaign={CAMPAIGN.task(slug)} />
+          )}
         </div>
       </section>
 
       {/* тарифы */}
+      {rebuilt ? (
+        <>
+          <section className="section paper">
+            <div className="wrap">
+              {providers.some((p) => p.slug === 'timeweb') && <FeaturedPartner task={slug} place={`task_${slug}`} compact />}
+              <div className="eyebrow">
+                <span className="label">Наш отбор</span>
+              </div>
+              <h2 id="s-tarify">Какие тарифы мы берём под {task.name.toLowerCase()}</h2>
+              {extra?.pickHow && <p className="lead mb">{extra.pickHow}</p>}
+              {picks.length === 0 ? (
+                <div className="notice notice-warn">
+                  <strong>Пока пусто.</strong> В базе нет тарифов с проверенной ценой под эту задачу.
+                  Отбор появится после ближайшей еженедельной сверки цен
+                </div>
+              ) : (
+                <div className="tbl-wrap">
+                  <div className="tbl-scroll">
+                    <table className="tbl">
+                      <thead>
+                        <tr>
+                          <th>Зачем этот тариф</th>
+                          <th>Провайдер и тариф</th>
+                          <th>Конфигурация</th>
+                          <th>Где</th>
+                          <th style={{ textAlign: 'right' }}>В месяц</th>
+                          <th style={{ textAlign: 'right' }}>За год</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {picks.map(({ slot, plan: p }) => (
+                          <tr key={p.id}>
+                            <td>
+                              <strong>{slot.label}</strong>
+                              <div className="faint" style={{ fontSize: '0.85rem' }}>{slot.why}</div>
+                            </td>
+                            <td>
+                              <Link href={`/provajdery/${p.providerSlug}`} style={{ textDecoration: 'none', fontWeight: 600 }}>
+                                {provName(p)}
+                              </Link>{' '}
+                              {p.name}
+                            </td>
+                            <td className="td-num">{p.cpu} × {p.ram} ГБ, {p.disk} ГБ {p.diskType}</td>
+                            <td>{p.location || getGeoByCode(p.geo)?.name || p.geo}</td>
+                            <td className="td-price" style={{ textAlign: 'right' }}>
+                              {price(p.priceRub)}
+                              {termShort(p) && <div className="faint" style={{ fontSize: '0.75rem', fontWeight: 400 }}>{termShort(p)}</div>}
+                            </td>
+                            <td className="td-num" style={{ textAlign: 'right' }}>{price(p.priceRub * 12)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+              <p className="faint mt">
+                Цены проверены {ruDate(checked)}. Под рекомендуемые {task.cpu} × {task.ram} ГБ в базе подходит{' '}
+                {suited.length} {plural(suited.length, 'тариф', 'тарифа', 'тарифов')}:{' '}
+                <Link href={`/catalog?ram=${task.ram}&cpu=${task.cpu}`}>весь список в каталоге</Link>
+              </p>
+            </div>
+          </section>
+
+          {extra?.mistakes?.length > 0 && (
+            <section className="section paper-alt">
+              <div className="wrap">
+                <div className="eyebrow">
+                  <span className="label">Частые ошибки</span>
+                </div>
+                <h2 id="s-oshibki" style={{ marginBottom: 20 }}>На чём ошибаются, когда берут сервер под {task.name.toLowerCase()}</h2>
+                <ul className="list-check">
+                  {extra.mistakes.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          )}
+        </>
+      ) : (
       <section className="section paper">
         <div className="wrap">
           {providers.some((p) => p.slug === 'timeweb') && <FeaturedPartner task={slug} place={`task_${slug}`} compact />}
@@ -335,8 +440,31 @@ export default async function TaskPage({ params }) {
           )}
         </div>
       </section>
+      )}
 
       {/* провайдеры */}
+      {rebuilt ? (
+        <section className="section-tight paper">
+          <div className="wrap">
+            <h2 id="s-provajdery" style={{ fontSize: '1.2rem', marginBottom: 10 }}>Кто ещё заявляет эту задачу</h2>
+            <p className="dim" style={{ margin: 0 }}>
+              {otherProvs.length > 0 ? (
+                <>
+                  Кроме провайдеров из отбора, ещё {otherProvs.length}:{' '}
+                  {otherProvs.map((p, i) => (
+                    <span key={p.slug}>
+                      {i > 0 && ', '}
+                      <Link href={`/provajdery/${p.slug}`}>{p.name}</Link>
+                    </span>
+                  ))}
+                </>
+              ) : (
+                'Все провайдеры, которые заявляют эту задачу, уже есть в отборе выше'
+              )}
+            </p>
+          </div>
+        </section>
+      ) : (
       <section className="section paper-alt">
         <div className="wrap">
           <div className="eyebrow">
@@ -350,6 +478,7 @@ export default async function TaskPage({ params }) {
           </div>
         </div>
       </section>
+      )}
 
       {/* вопросы */}
       {faqAll.length > 0 && (
@@ -380,14 +509,14 @@ export default async function TaskPage({ params }) {
             </div>
             <h2 id="s-chitat" style={{ marginBottom: 26 }}>Что почитать перед выбором</h2>
             <div className="cards cards-2">
-              {related.map((p) => (
+              {(rebuilt ? related.slice(0, 3) : related).map((p) => (
                 <Link key={p.slug} href={`/novosti/${p.slug}`} className="card">
                   <div className="card-top">
                     <span className="badge">{rubricName(p.rubric)}</span>
                     <span className="faint mono">{ruDate(p.date)}</span>
                   </div>
                   <h3 style={{ fontSize: '1.1rem' }}>{p.title}</h3>
-                  <p className="faint" style={{ margin: 0 }}>{p.description}</p>
+                  {!rebuilt && <p className="faint" style={{ margin: 0 }}>{p.description}</p>}
                 </Link>
               ))}
             </div>

@@ -6,6 +6,7 @@ import { TASKS, providersForTask, VISIBLE_PLANS } from '@/lib/data';
 import { taskContent } from '@/lib/task-content';
 import { price, plural } from '@/lib/format';
 import { absUrl } from '@/lib/site';
+import { TASK_HUB } from '@/lib/task-extra';
 
 export const metadata = {
   title: 'Подбор VPS под задачу',
@@ -45,6 +46,17 @@ export default function TasksPage() {
         }
       />
 
+      <section className="section-tight paper">
+        <div className="wrap">
+          <h2 style={{ marginBottom: 14 }}>Как выбрать сервер под задачу за три шага</h2>
+          <ol className="stack" style={{ paddingLeft: 20 }}>
+            <li>Найдите свою задачу ниже и посмотрите, что в ней решает выбор: у сайта это память и кэш, у игрового сервера частота ядра, у 1С режим базы</li>
+            <li>Возьмите средний уровень из трёх: на каждой странице есть минимум, рабочая конфигурация и запас, а цены подставлены из нашей базы с датой проверки</li>
+            <li>Сверьте тариф с отбором на странице задачи: у каждого места в отборе написано, зачем он там, а не просто сколько стоит</li>
+          </ol>
+        </div>
+      </section>
+
       <section className="section paper">
         <div className="wrap">
           <div className="cards cards-2">
@@ -60,11 +72,16 @@ export default function TasksPage() {
                     <span className="card-ico"><TaskIcon slug={task.slug} size={24} /></span>
                     <span className="badge">{task.cpu} × {task.ram} ГБ</span>
                   </div>
-                  <h3>{task.h1}</h3>
-                  <p className="faint" style={{ margin: 0 }}>{task.intent}</p>
-                  {content && (
-                    <p className="dim" style={{ fontSize: '0.9rem', margin: 0 }}>
-                      {content.why.split('.')[0]}
+                  <h3>{task.name}</h3>
+                  {TASK_HUB[task.slug] && (
+                    <>
+                      <p className="faint" style={{ margin: 0 }}>Решает: {TASK_HUB[task.slug].key}</p>
+                      <p className="dim" style={{ fontSize: '0.9rem', margin: 0 }}>{TASK_HUB[task.slug].line}</p>
+                    </>
+                  )}
+                  {content?.sizing && (
+                    <p className="mono faint" style={{ fontSize: '0.85rem', margin: 0 }}>
+                      {content.sizing.map((r) => `${r.cpu}×${r.ram}`).join(' · ')} ГБ
                     </p>
                   )}
                   <div className="card-foot">
