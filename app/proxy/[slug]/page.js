@@ -38,7 +38,7 @@ export default async function ProxyProvider({ params }) {
           { href: '/proxy', label: 'Прокси' },
           { href: `/proxy/${slug}`, label: p.name },
         ]}
-        badges={<span className="badge">цены на {ruDate(PROXY.verifiedAt)}</span>}
+        badges={<span className="badge">цены на {ruDate(p.verifiedAt || PROXY.verifiedAt)}</span>}
       >
         <div className="row mt">
           <OutLink provider={partner} campaign={campaign} className="btn btn-brass">
@@ -135,7 +135,7 @@ export default async function ProxyProvider({ params }) {
             </OutLink>
           </div>
           <p className="faint mt">
-            Данные с официального сайта {p.name} ({p.sources}) на {ruDate(PROXY.verifiedAt)}
+            Данные с официального сайта {p.name} ({p.sources}) на {ruDate(p.verifiedAt || PROXY.verifiedAt)}
           </p>
         </div>
       </section>
