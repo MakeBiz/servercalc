@@ -30,7 +30,7 @@ import { PROMOS } from '@/lib/promos';
 import { price, plural, ruDate, termShort, monthYear } from '@/lib/format';
 import { absUrl, seoTitle } from '@/lib/site';
 import { latest } from '@/lib/page-dates';
-import { providerMeta } from '@/lib/provider-meta';
+import { providerMeta, providerAnswer, providerFaq } from '@/lib/provider-meta';
 import { pairsOf, pairTitle } from '@/lib/compare';
 import { servicesOf, fromLabel } from '@/lib/provider-services';
 import ProviderPicks, { REBUILT_PROVIDERS, providerTaskRows, providerMarketRows } from '@/components/ProviderPicks';
@@ -98,7 +98,10 @@ export default async function ProviderPage({ params }) {
   // считаются из акции и каталога при сборке, поэтому не стареют. Включаются вместе с блоком промокода
   const livePromo = promoFor(slug);
   const pt = PROMO_TEXTS[slug];
-  const extraFaq = [];
+  // 18.12.2026, цикл 12.12 (Aéza, AdminVPS): абзац-ответ с ценой под H1 и вопросы о цене и промокоде из каталога
+  const answer = min ? providerAnswer(slug, plans, pricedAt) : null;
+  const extraFaq = min ? [...providerFaq(slug, plans, pricedAt)] : [];
+  const firstTable = slug === 'aeza' && plans.length > 0;
   if (livePromo && pt) {
     extraFaq.push({
       q: `Есть ли промокод ${provider.name}?`,
@@ -156,7 +159,7 @@ export default async function ProviderPage({ params }) {
       <PageHead
         eyebrow="Обзор провайдера"
         title={provider.name}
-        lead={provider.description}
+        lead={answer || provider.description}
         crumbs={[
           { href: '/provajdery', label: 'Провайдеры' },
           { href: `/provajdery/${slug}`, label: provider.name },
@@ -199,6 +202,54 @@ export default async function ProviderPage({ params }) {
             : 'С этим провайдером у нас нет партнёрских отношений. Ссылка обычная, мы не получаем вознаграждения за переход'}
         </p>
       </PageHead>
+
+      {/* 18.12.2026: у Aéza тарифов в базе мало, поэтому таблица с ценой в евро и рублях сразу под шапкой */}
+      {firstTable && (
+        <section className="section-tight paper" id="tarify-aeza">
+          <div className="wrap">
+            <div className="between mb">
+              <h2>Тарифы {provider.name} в евро и рублях</h2>
+              <Freshness date={pricedAt} />
+            </div>
+            <div className="tbl-wrap">
+              <div className="tbl-scroll">
+                <table className="tbl">
+                  <thead>
+                    <tr>
+                      <th>Тариф</th>
+                      <th>Конфигурация</th>
+                      <th>Локация</th>
+                      <th style={{ textAlign: 'right' }}>Цена в евро</th>
+                      <th style={{ textAlign: 'right' }}>В рублях</th>
+                      <th />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...plans].sort((x, y) => x.priceRub - y.priceRub).map((p) => (
+                      <tr key={p.id}>
+                        <td style={{ fontWeight: 600 }}>{p.name.replace(/\s*\(.*\)$/, '')}</td>
+                        <td>{p.cpu} vCPU, {p.ram} ГБ, {p.disk} ГБ {p.diskType}</td>
+                        <td>{p.location || GEOS.find((g) => g.code === p.geo)?.name || p.geo}</td>
+                        <td className="td-num" style={{ textAlign: 'right' }}>{p.currency === 'EUR' ? `${Number(p.price).toLocaleString('ru-RU', { minimumFractionDigits: 2 })} €` : '—'}</td>
+                        <td className="td-price" style={{ textAlign: 'right' }}>{price(p.priceRub)}</td>
+                        <td style={{ textAlign: 'right' }}>
+                          <OutLink provider={provider} campaign={CAMPAIGN.providerPage} content={`${p.id}_top`} className="btn btn-ghost btn-sm">
+                            Открыть
+                          </OutLink>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <p className="faint mt">
+              Рубли пересчитаны по курсу каталога, при оплате из России {provider.name} списывает сумму по своему курсу.{' '}
+              <Link href="/kalkulyator/">Сравнить с другими в калькуляторе</Link>
+            </p>
+          </div>
+        </section>
+      )}
 
       <Toc
         items={[

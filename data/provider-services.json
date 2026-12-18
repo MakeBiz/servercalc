@@ -1841,15 +1841,16 @@
    },
    {
     "slug": "app-platform",
+    "verifiedAt": "2026-12-18",
     "group": "Платформа",
     "name": "App Platform",
     "menu": "App Platform",
     "h1": "App Platform Timeweb Cloud: деплой приложений из Git",
-    "title": "App Platform Timeweb Cloud: автодеплой из GitHub от 1 ₽, цены 2026",
-    "description": "PaaS Timeweb Cloud: деплой фронтенда и бэкенда из GitHub, GitLab и Bitbucket, бесплатный SSL, оплата фронтенда за запросы. Что умеет и сколько стоит",
+    "title": "App Platform Timeweb Cloud: от 1 ₽ в месяц, цены на 18.12.2026",
+    "description": "Timeweb Cloud App Platform от 1 ₽ в месяц: фронтенд 4,95 ₽ за 10 000 запросов, SSL бесплатно, деплой из GitHub и GitLab. Цены сверены 18.12.2026",
     "priceFrom": 1,
     "unit": "₽/мес",
-    "answer": "App Platform в Timeweb Cloud стоит от 1 ₽ в месяц: фронтенд-приложение оплачивается за запросы, 4,95 ₽ за каждые 10 000 входящих HTTP-запросов. Платформа сама собирает код из GitHub, GitLab или Bitbucket и выдаёт бесплатный SSL. Данные на 1 ноября 2026",
+    "answer": "App Platform в Timeweb Cloud стоит от 1 ₽ в месяц: фронтенд-приложение оплачивается за запросы, 4,95 ₽ за каждые 10 000 входящих HTTP-запросов. Платформа сама собирает код из GitHub, GitLab или Bitbucket и выдаёт бесплатный SSL. Цены сверены с сайтом Timeweb Cloud 18 декабря 2026",
     "intro": [
      "App Platform это сервис, где не нужно настраивать сервер. Вы подключаете репозиторий, выбираете фреймворк, и при каждом git push платформа подтягивает код, ставит зависимости, собирает и запускает приложение. Можно откатиться к прошлой версии и смотреть логи.",
      "Поддерживаются популярные фронтенд-фреймворки (React, Vue, Next.js, Nuxt, Svelte, Angular) и бэкенды (Express, NestJS, Django, FastAPI, Laravel, Spring, ASP.NET Core, Go и Rust), а также Dockerfile. В октябре 2026 добавили Astro, Remix, Solid, SolidStart, SvelteKit и TanStack Start, путь к файлу Docker Compose и выбор режима перезапуска."
@@ -1868,7 +1869,7 @@
      "Агентства с десятками клиентских проектов"
     ],
     "tableTitle": "Как считается цена",
-    "tableNote": "Со страниц timeweb.cloud/services/apps и документации, 01.11.2026",
+    "tableNote": "Со страниц timeweb.cloud/services/apps и документации, сверено 18.12.2026",
     "cols": [
      "Позиция",
      "Условия",
