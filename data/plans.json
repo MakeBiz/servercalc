@@ -1236,14 +1236,14 @@
     "diskType": "SSD",
     "trafficTb": null,
     "geo": "ru",
-    "price": 299,
+    "price": 419,
     "currency": "RUB",
-    "priceRub": 299,
+    "priceRub": 419,
     "billing": "month",
     "ipv4": true,
-    "verifiedAt": "2026-12-20",
+    "verifiedAt": "2026-12-22",
     "dataStatus": "live",
-    "source": "https://firstvds.ru/docs/tariffs.html"
+    "source": "https://firstvds.ru/blog/izmenenie-cen-na-virtualnye-servery-i-uslugi-1-dekabrya-2026-i-1-yanvarya-2027-goda"
   },
   {
     "id": "firstvds-2",
@@ -1255,14 +1255,14 @@
     "diskType": "NVMe",
     "trafficTb": null,
     "geo": "ru",
-    "price": 339,
+    "price": 479,
     "currency": "RUB",
-    "priceRub": 339,
+    "priceRub": 479,
     "billing": "month",
     "ipv4": true,
-    "verifiedAt": "2026-12-20",
+    "verifiedAt": "2026-12-22",
     "dataStatus": "live",
-    "source": "https://firstvds.ru/docs/tariffs.html"
+    "source": "https://firstvds.ru/blog/izmenenie-cen-na-virtualnye-servery-i-uslugi-1-dekabrya-2026-i-1-yanvarya-2027-goda"
   },
   {
     "id": "firstvds-3",
@@ -1274,14 +1274,14 @@
     "diskType": "SSD",
     "trafficTb": null,
     "geo": "ru",
-    "price": 519,
+    "price": 729,
     "currency": "RUB",
-    "priceRub": 519,
+    "priceRub": 729,
     "billing": "month",
     "ipv4": true,
-    "verifiedAt": "2026-12-20",
+    "verifiedAt": "2026-12-22",
     "dataStatus": "live",
-    "source": "https://firstvds.ru/docs/tariffs.html"
+    "source": "https://firstvds.ru/blog/izmenenie-cen-na-virtualnye-servery-i-uslugi-1-dekabrya-2026-i-1-yanvarya-2027-goda"
   },
   {
     "id": "firstvds-4",
@@ -1293,14 +1293,14 @@
     "diskType": "NVMe",
     "trafficTb": null,
     "geo": "ru",
-    "price": 599,
+    "price": 839,
     "currency": "RUB",
-    "priceRub": 599,
+    "priceRub": 839,
     "billing": "month",
     "ipv4": true,
-    "verifiedAt": "2026-12-20",
+    "verifiedAt": "2026-12-22",
     "dataStatus": "live",
-    "source": "https://firstvds.ru/docs/tariffs.html"
+    "source": "https://firstvds.ru/blog/izmenenie-cen-na-virtualnye-servery-i-uslugi-1-dekabrya-2026-i-1-yanvarya-2027-goda"
   },
   {
     "id": "firstvds-5",
@@ -1312,14 +1312,14 @@
     "diskType": "SSD",
     "trafficTb": null,
     "geo": "ru",
-    "price": 919,
+    "price": 1249,
     "currency": "RUB",
-    "priceRub": 919,
+    "priceRub": 1249,
     "billing": "month",
     "ipv4": true,
-    "verifiedAt": "2026-12-20",
+    "verifiedAt": "2026-12-22",
     "dataStatus": "live",
-    "source": "https://firstvds.ru/docs/tariffs.html"
+    "source": "https://firstvds.ru/blog/izmenenie-cen-na-virtualnye-servery-i-uslugi-1-dekabrya-2026-i-1-yanvarya-2027-goda"
   },
   {
     "id": "firstvds-6",
@@ -1331,14 +1331,14 @@
     "diskType": "SSD",
     "trafficTb": null,
     "geo": "ru",
-    "price": 1579,
+    "price": 2059,
     "currency": "RUB",
-    "priceRub": 1579,
+    "priceRub": 2059,
     "billing": "month",
     "ipv4": true,
-    "verifiedAt": "2026-12-20",
+    "verifiedAt": "2026-12-22",
     "dataStatus": "live",
-    "source": "https://firstvds.ru/docs/tariffs.html"
+    "source": "https://firstvds.ru/blog/izmenenie-cen-na-virtualnye-servery-i-uslugi-1-dekabrya-2026-i-1-yanvarya-2027-goda"
   },
   {
     "id": "vdsina-4",

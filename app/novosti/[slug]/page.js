@@ -6,7 +6,7 @@ import JsonLd from '@/components/JsonLd';
 import OutLink from '@/components/OutLink';
 import ProviderPromo from '@/components/ProviderPromo';
 import { allPosts, getPost, rubricName } from '@/lib/news';
-import { getProvider, minPriceOf } from '@/lib/data';
+import { getProvider, minPriceOf, plansOf } from '@/lib/data';
 import { price, ruDate } from '@/lib/format';
 import Toc from '@/components/Toc';
 import { absUrl, SITE_NAME, ORG_ID, SITE_ID, seoTitle } from '@/lib/site';
@@ -50,6 +50,20 @@ export default async function PostPage({ params }) {
   const provider = post.provider ? getProvider(post.provider) : null;
   const providerMin = provider ? minPriceOf(provider.slug) : null;
 
+  // Блок под первым абзацем (Цикл 14.12.2026, план 329): поле leadCta во фронтматтере.
+  // Таблица берёт самый дешёвый тариф провайдера в России на каждый объём памяти из
+  // leadRam, кнопки и промокод идут через OutLink и ProviderPromo, ссылки в подбор
+  // «сайт на VPS до N ₽» из leadBudgets. Текст материала не меняется
+  let lead = null;
+  if (post.leadCta && provider) {
+    const cut = post.html.indexOf('</p>');
+    const own = plansOf(provider.slug).filter((p) => p.geo === 'ru');
+    const plans = (post.leadRam || [1, 2, 4])
+      .map((r) => own.filter((p) => p.ram === r).sort((a, b) => a.priceRub - b.priceRub)[0])
+      .filter(Boolean);
+    if (cut > 0 && plans.length) lead = { head: post.html.slice(0, cut + 4), rest: post.html.slice(cut + 4), plans };
+  }
+
   return (
     <>
       <JsonLd
@@ -92,7 +106,60 @@ export default async function PostPage({ params }) {
 
       <section className="section paper">
         <div className="wrap-narrow">
-          <article className="prose" dangerouslySetInnerHTML={{ __html: post.html }} />
+          {lead ? (
+            <article>
+              <div className="prose" dangerouslySetInnerHTML={{ __html: lead.head }} />
+              <div style={{ margin: '28px 0' }}>
+                <div className="eyebrow">
+                  <span className="label label-brass">{provider.name}: тарифы и промокод</span>
+                </div>
+                <div className="tbl-wrap">
+                  <div className="tbl-scroll">
+                    <table className="tbl">
+                      <thead>
+                        <tr>
+                          <th>Тариф</th>
+                          <th>CPU × RAM</th>
+                          <th>Диск</th>
+                          <th style={{ textAlign: 'right' }}>Цена в месяц</th>
+                          <th />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {lead.plans.map((p) => (
+                          <tr key={p.id}>
+                            <td style={{ fontWeight: 600 }}>{p.name}{p.location && <div className="faint" style={{ fontSize: '0.75rem', fontWeight: 400 }}>{p.location}</div>}</td>
+                            <td className="td-num">{p.cpu} × {p.ram} ГБ</td>
+                            <td className="td-num">{p.disk} ГБ <span className="faint">{p.diskType}</span></td>
+                            <td className="td-price" style={{ textAlign: 'right' }}>{price(p.priceRub)}</td>
+                            <td style={{ textAlign: 'right' }}>
+                              <OutLink provider={provider} campaign={`news_${provider.slug}`} content={slug} goalName="news_click" className="btn btn-ghost btn-sm">
+                                Открыть
+                              </OutLink>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <p className="faint" style={{ fontSize: '0.8125rem', margin: '8px 0 0' }}>
+                  Цены из каталога ServerCalc, проверены {ruDate(lead.plans.map((p) => p.verifiedAt).sort()[0])}. <Link href={`/provajdery/${provider.slug}/`} className="link-brass">Все тарифы {provider.name}</Link>
+                </p>
+                <ProviderPromo provider={provider} campaign={`news_${provider.slug}_lead`} content={slug} />
+                <div className="row mt">
+                  {(post.leadBudgets || []).map((b) => (
+                    <Link key={b} href={`/kalkulyator/?task=sajt&budget=${b}`} className="btn btn-ghost">
+                      Сайт на VPS до {price(b)}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <div className="prose" dangerouslySetInnerHTML={{ __html: lead.rest }} />
+            </article>
+          ) : (
+            <article className="prose" dangerouslySetInnerHTML={{ __html: post.html }} />
+          )}
 
           {provider ? (
             <div className="cta-provider ink">

@@ -5,8 +5,9 @@ import PageHead from '@/components/PageHead';
 import Toc from '@/components/Toc';
 import Calculator from '@/components/Calculator';
 import ProviderCard from '@/components/ProviderCard';
+import AnswerTable from '@/components/AnswerTable';
 import JsonLd from '@/components/JsonLd';
-import { ALL_GEO_PAGES, getGeoPage, providersForGeoPage, plansForGeoPage, minPriceOf, calculatorPayload, STATS } from '@/lib/data';
+import { ALL_GEO_PAGES, COUNTRY_PAGES, getGeoPage, providersForGeoPage, plansForGeoPage, minPriceOf, calculatorPayload, STATS } from '@/lib/data';
 import { PAYMENTS } from '@/lib/payments';
 import { geoContent } from '@/lib/geo-content';
 import { CAMPAIGN } from '@/lib/utm';
@@ -78,6 +79,8 @@ export default async function GeoPage({ params }) {
     ? [...(quick ? [quick.faq] : []), ...(pay ? [pay] : []), ...(content?.faq || [])]
     : [...(content?.faq || []), ...(quick ? [quick.faq] : [])];
   const pageUrl = absUrl(`/vps/${slug}/`);
+  const topPlans = geo.country ? plans.slice(0, 5) : [];
+  const childCountries = geo.country ? [] : COUNTRY_PAGES.filter((c) => c.parent === slug);
 
   return (
     <>
@@ -122,6 +125,7 @@ export default async function GeoPage({ params }) {
 
       <Toc
         items={[
+          topPlans.length > 0 && { id: 's-deshevye', label: 'Самые дешёвые' },
           { id: 's-komu', label: 'Кому подходит' },
           { id: 's-podbor', label: 'Подбор сервера' },
           { id: 's-tarify', label: 'Тарифы' },
@@ -135,6 +139,39 @@ export default async function GeoPage({ params }) {
           <div className="wrap">
             <div className="notice">
               <strong>{geo.note}.</strong> {quick.text}
+              {childCountries.length > 0 && (
+                <>
+                  {' '}Отдельно по странам:{' '}
+                  {childCountries.map((c, i) => (
+                    <span key={c.slug}>
+                      {i > 0 && ', '}
+                      <Link href={`/vps/${c.slug}/`} className="link-brass">{c.h1.replace(/ \(ВПС\)/, '')}</Link>
+                    </span>
+                  ))}
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Цикл 14.12.2026, план 327: на странице страны под абзацем-ответом самые дешёвые
+          тарифы с кнопкой провайдера в каждой строке и подбор с фильтром этой страны.
+          Строки считаются из каталога при сборке, после сверки цен меняются сами */}
+      {geo.country && topPlans.length > 0 && (
+        <section className="section-tight paper">
+          <div className="wrap">
+            <h2 id="s-deshevye" style={{ marginBottom: 16 }}>
+              {topPlans.length} {plural(topPlans.length, 'самый дешёвый тариф', 'самых дешёвых тарифа', 'самых дешёвых тарифов')} {geo.inName}
+            </h2>
+            <AnswerTable plans={topPlans} campaign={CAMPAIGN.geo(slug)} geo={geo.code} />
+            <div className="row mt">
+              <Link href={`/kalkulyator/?geo=${geo.parent}&country=${geo.country}`} className="btn btn-brass">
+                Подобрать сервер {geo.inName}
+              </Link>
+              <a href="#s-tarify" className="btn btn-ghost">
+                Все {plans.length} {plural(plans.length, 'тариф', 'тарифа', 'тарифов')}
+              </a>
             </div>
           </div>
         </section>
