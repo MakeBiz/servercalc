@@ -1926,7 +1926,7 @@ html[data-theme='dark'] .rc-mark { background: var(--on-ink); }
 #obzor { padding-top: 8px; }
 
 /* группы тарифов на страницах сервисов провайдера (01.11.2026) */
-.svc-group { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; background: var(--paper); }
+.svc-group { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; background: var(--paper); min-width: 0; } /* 23.12.2026: элемент сетки .stack не растягивается по таблице шире экрана, таблица прокручивается внутри */
 .svc-group summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
 .svc-group summary::marker { color: var(--brass-deep); }
 .svc-group[open] summary { margin-bottom: 4px; }
