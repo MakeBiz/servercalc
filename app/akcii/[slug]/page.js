@@ -7,7 +7,7 @@ import OutLink from '@/components/OutLink';
 import PromoCode from '@/components/PromoCode';
 import SimpleTable from '@/components/SimpleTable';
 import { getProvider, plansOf, minPriceOf } from '@/lib/data';
-import { PROMO_PAGE_PROVIDERS, promoFor, promoRawFor } from '@/lib/promos';
+import { PROMO_PAGE_PROVIDERS, promoFor, promoRawFor, promoPeriod, bonusOf } from '@/lib/promos';
 import { partnerBonus } from '@/lib/quality';
 import { pairsOf, pairTitle } from '@/lib/compare';
 import { withRef, refRel } from '@/lib/reflink';
@@ -60,7 +60,7 @@ export async function generateMetadata({ params }) {
   const min = minPriceOf(slug);
   return {
     title: seoTitle(`Промокод ${t.name} ${raw.code}: ${raw.short || 'действующая акция'}`),
-    description: `Промокод ${raw.code} удваивает первое пополнение ${t.name}. Сколько это в рублях на тарифах от ${price(min)}, как применить, ограничения. Сверено ${dmy(raw.verifiedAt)}`,
+    description: `Промокод ${raw.code} удваивает первое пополнение ${t.name}, бонус до ${price(raw.bonusCap)}, с ${dmy(raw.validFrom)} по ${dmy(raw.validUntil)}. На сколько хватит на тарифах от ${price(min)}`,
     alternates: { canonical: `/akcii/${slug}` },
     robots: promo ? { index: true, follow: true } : { index: false, follow: true },
   };
@@ -83,6 +83,11 @@ export default async function PromoProviderPage({ params }) {
   // пример для бюджета: самый дешёвый московский тариф с 2 ГБ памяти, иначе первая строка
   const ex = rows.find((p) => p.location === 'Москва' && p.ram === 2) || cheapest;
   const exYear = ex.priceRub * 12;
+  // 23.12.2026: у бонуса есть потолок, поэтому считаем от самого выгодного первого платежа (равен потолку)
+  const pay = raw.bonusCap;
+  const bonus = bonusOf(raw, pay);
+  const months = (sum, monthly) => (sum / monthly).toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const ended = raw.validUntil < new Date().toISOString().slice(0, 10);
   const docs = withRef(provider, t.docs);
   const isPartner = provider.affiliateStatus === 'active';
   const campaign = `akcii_${slug}`;
@@ -91,15 +96,15 @@ export default async function PromoProviderPage({ params }) {
   const faq = [
     {
       q: `Какой промокод есть у ${t.name}?`,
-      a: `${raw.code}: ${t.name} добавляет к первому пополнению баланса столько же, то есть плюс 100%. Код активируется один раз. Условия мы сверили ${ruDate(raw.verifiedAt)}.`,
+      a: `${raw.code}: ${t.name} добавляет к первому пополнению баланса столько же, но не больше ${price(raw.bonusCap)}. Код ${promoPeriod(raw)}, один раз на аккаунт. Условия мы сверили ${ruDate(raw.verifiedAt)}.`,
     },
     {
       q: `Где вводить промокод ${t.name}?`,
-      a: `По условиям акции код вводится в кабинете при первом пополнении баланса. Пополнение по справке ${t.name} делается в разделе «Баланс и платежи», пункт «Оплата». Точного места поля для промокода справка не описывает: если не нашли его, напишите в поддержку из панели до оплаты.`,
+      a: `Код активируется в кабинете ${t.name} до первой оплаты. Пополнение по справке ${t.name} делается в разделе «Баланс и платежи», пункт «Оплата». Точного места поля для промокода справка не описывает: если не нашли его, напишите в поддержку из панели до оплаты.`,
     },
     {
       q: 'Сколько можно получить по промокоду?',
-      a: `Столько же, сколько вы внесёте первым платежом. Минимальный платёж по справке ${t.name} ${price(t.minPayment)}, значит минимум на балансе окажется ${price(t.minPayment * 2)}. Потолок бонуса в условиях акции не назван.`,
+      a: `Столько же, сколько вы внесёте первым платежом, но не больше ${price(raw.bonusCap)}. Минимальный платёж по справке ${t.name} ${price(t.minPayment)}, с ним на балансе окажется ${price(t.minPayment * 2)}. Полный бонус даёт первый платёж от ${price(raw.bonusCap)}.`,
     },
     {
       q: 'Работает ли промокод, если аккаунт уже есть?',
@@ -149,11 +154,13 @@ export default async function PromoProviderPage({ params }) {
 
       <PageHead
         eyebrow="Акции и промокоды"
-        title={`Промокод ${t.name}: ${raw.code} удваивает первое пополнение`}
+        title={`Промокод ${t.name}: ${raw.code} удваивает первое пополнение, бонус до ${price(raw.bonusCap)}`}
         lead={
           promo
-            ? `Промокод ${raw.code} добавляет к первому пополнению баланса ${t.name} столько же: положили 3 000 ₽, на счёте 6 000 ₽. Самый доступный сервер ${t.name} в нашем каталоге стоит ${price(min)} в месяц (${cheapest.name}, ${cheapest.location}), с бонусом первые месяцы выходят вдвое дешевле. Условия акции сверены ${ruDate(raw.verifiedAt)}, цены тарифов ${ruDate(pricedAt)}`
-            : `Акция ${t.name} с промокодом ${raw.code} на пересверке: условия проверялись ${ruDate(raw.verifiedAt)}, это дольше нашего срока. Код вернётся на страницу после новой проверки`
+            ? `Промокод ${raw.code} добавляет к первому пополнению баланса ${t.name} столько же, но не больше ${price(raw.bonusCap)}: положили ${price(pay)}, на счёте ${price(pay + bonus)}. Код ${promoPeriod(raw)}. Самый доступный сервер ${t.name} в нашем каталоге стоит ${price(min)} в месяц (${cheapest.name}, ${cheapest.location}), на такой баланс он проработает ${months(pay + bonus, min)} месяца. Условия акции сверены ${ruDate(raw.verifiedAt)}, цены тарифов ${ruDate(pricedAt)}`
+            : ended
+              ? `Акция ${t.name} с промокодом ${raw.code} закончилась ${ruDate(raw.validUntil)}. Новый код появится здесь, когда провайдер его выпустит`
+              : `Акция ${t.name} с промокодом ${raw.code} на пересверке: условия проверялись ${ruDate(raw.verifiedAt)}, это дольше нашего срока. Код вернётся на страницу после новой проверки`
         }
         crumbs={[
           { href: '/akcii', label: 'Акции и промокоды' },
@@ -161,7 +168,8 @@ export default async function PromoProviderPage({ params }) {
         ]}
         badges={
           <>
-            <span className="badge badge-brass">+100% к первому пополнению</span>
+            <span className="badge badge-brass">+100%, до {price(raw.bonusCap)}</span>
+            <span className="badge">{promoPeriod(raw)}</span>
             <span className="badge">условия сверены {ruDate(raw.verifiedAt)}</span>
             <span className="badge">цены на {ruDate(pricedAt)}</span>
           </>
@@ -183,7 +191,7 @@ export default async function PromoProviderPage({ params }) {
           </>
         ) : (
           <div className="notice notice-warn mt" style={{ maxWidth: 640 }}>
-            <strong>Код временно убран.</strong> Мы показываем промокод, только пока условия свежие. Цены {t.name} смотрите
+            <strong>{ended ? 'Акция закончилась.' : 'Код временно убран.'}</strong> Мы показываем промокод, только пока он действует и условия свежие. Цены {t.name} смотрите
             в <Link href={`/provajdery/${slug}`}>обзоре провайдера</Link>
           </div>
         )}
@@ -202,15 +210,16 @@ export default async function PromoProviderPage({ params }) {
 
       <section className="section paper">
         <div className="wrap prose" style={{ maxWidth: 860 }}>
-          <h2 id="s-chto">{raw.code} добавляет к первому пополнению столько же</h2>
+          <h2 id="s-chto">{raw.code} добавляет к первому пополнению до {price(raw.bonusCap)}</h2>
           <p>
-            Механика простая: сколько вы внесли на баланс первым платежом, столько же {t.name} начисляет сверху. Деньги
-            лежат на общем балансе и списываются за серверы по обычной цене, почасово. Поэтому выгода считается не
-            в процентах от тарифа, а в рублях от суммы первого пополнения: чем больше первый платёж, тем больше бонус.
+            Механика простая: сколько вы внесли на баланс первым платежом, столько же {t.name} начисляет сверху, пока бонус
+            не дойдёт до {price(raw.bonusCap)}. Деньги лежат на общем балансе и списываются за серверы по обычной цене,
+            почасово. Выгоднее всего положить первым платежом {price(pay)}: это полный бонус при наименьшей оплате.
+            Платёж больше этой суммы бонус уже не увеличит.
           </p>
           <p>
-            Код работает один раз, на первом пополнении. Срок окончания акции не объявлен, мы пересверяем условия
-            не реже раза в 30 дней и убираем код, если проверка устарела. Все тарифы и локации провайдера с датой сверки
+            Код работает один раз на аккаунт и {promoPeriod(raw)}. Активировать его нужно до первой оплаты: если сначала
+            пополнить баланс, бонуса уже не будет. Все тарифы и локации провайдера с датой сверки
             цен есть в <Link href={`/provajdery/${slug}`}>обзоре {t.name}</Link>, остальные сервисы с ценами
             на странице <Link href={`/provajdery/${slug}/servisy`}>всех сервисов {t.name}</Link>.
           </p>
@@ -220,8 +229,8 @@ export default async function PromoProviderPage({ params }) {
             <li>Перейдите в {t.name} по кнопке на этой странице и создайте аккаунт</li>
             <li>Скопируйте код {raw.code}: кнопка с кодом копирует его в буфер</li>
             <li>
-              Перед первым пополнением введите код в кабинете. Так сказано в условиях акции; где именно поле для кода,
-              справка {t.name} не описывает, поэтому пункт меню мы не называем
+              Активируйте код в кабинете до первой оплаты. Где именно поле для кода, справка {t.name} не описывает:
+              если не нашли его, спросите поддержку из панели, прежде чем платить
             </li>
             <li>
               Пополните баланс: по справке {t.name} это раздел «Баланс и платежи», пункт «Оплата», минимальный платёж{' '}
@@ -231,7 +240,7 @@ export default async function PromoProviderPage({ params }) {
               </a>{' '}
               проверена {ruDate(t.docsCheckedAt)})
             </li>
-            <li>Проверьте баланс после зачисления: сумма должна удвоиться. Если этого не произошло, напишите в поддержку из панели</li>
+            <li>Проверьте баланс после зачисления: к платежу должен добавиться бонус. Если этого не произошло, напишите в поддержку из панели</li>
           </ol>
         </div>
       </section>
@@ -241,22 +250,21 @@ export default async function PromoProviderPage({ params }) {
           <div className="eyebrow">
             <span className="label">Расчёт на тарифах</span>
           </div>
-          <h2 id="s-tablica">Пополнение на 3 месяца с кодом даёт 6 месяцев работы</h2>
+          <h2 id="s-tablica">На сколько хватит {price(pay)} без кода и с кодом</h2>
           <p className="lead">
             Самый дешёвый тариф каждой локации и московские тарифы на 2, 4 и 8 ГБ памяти. Цены из нашего каталога,
             сверены с сайтом {t.name} {ruDate(pricedAt)}, публичный IPv4 в цене
           </p>
           <div className="mt">
             <SimpleTable
-              cols={['Тариф', 'Ресурсы', 'Локация', 'Цена в месяц', 'Платите за 3 месяца', 'На балансе с бонусом', 'Выходит в месяц за полгода']}
+              cols={['Тариф', 'Ресурсы', 'Локация', 'Цена в месяц', `${price(pay)} без кода, месяцев`, `С кодом (${price(pay + bonus)}), месяцев`]}
               rows={rows.map((p) => [
                 p.name,
                 res(p),
                 p.location || p.geo,
                 price(p.priceRub),
-                price(p.priceRub * 3),
-                price(p.priceRub * 6),
-                price(p.priceRub / 2),
+                months(pay, p.priceRub),
+                months(pay + bonus, p.priceRub),
               ])}
             />
           </div>
@@ -272,15 +280,14 @@ export default async function PromoProviderPage({ params }) {
           <h2 id="s-byudzhet">Что это значит для бюджета</h2>
           <p>
             Возьмём {ex.name} ({res(ex)}, {ex.location}) за {price(ex.priceRub)} в месяц. Год работы без промокода
-            стоит {price(exYear)}. Если первым платежом положить {price(ex.priceRub * 3)}, на балансе окажется{' '}
-            {price(ex.priceRub * 6)}: первые полгода оплачены, а за год вы заплатите {price(ex.priceRub * 9)},
-            на {price(ex.priceRub * 3)} меньше.
+            стоит {price(exYear)}. Если первым платежом положить {price(pay)}, на балансе окажется {price(pay + bonus)}, этого
+            хватит на {months(pay + bonus, ex.priceRub)} месяца вместо {months(pay, ex.priceRub)}. За год вы
+            заплатите {price(exYear - bonus)}, на {price(bonus)} меньше.
           </p>
           <p>
-            Если положить сразу за полгода, {price(ex.priceRub * 6)}, бонус закроет вторую половину года, и год обойдётся
-            в {price(ex.priceRub * 6)} вместо {price(exYear)}. Больше первый платёж, больше бонус, но и больше денег
-            заморожено на балансе одного провайдера. Разумная сумма та, которую вы и так потратите на {t.name} за
-            ближайшие месяцы.
+            Бонус у всех один, до {price(raw.bonusCap)}, поэтому на небольшом сервере он закрывает пару месяцев, а на
+            крупном несколько дней. Класть первым платежом больше {price(pay)} ради кода смысла нет: лишние деньги
+            просто лягут на баланс провайдера.
           </p>
           <p>
             Удвоение заметнее всего на старте и на тестах: можно поднять сервер в Москве и Амстердаме, сравнить задержки
@@ -302,14 +309,13 @@ export default async function PromoProviderPage({ params }) {
             </div>
           </div>
 
-          <h2 id="s-ogranicheniya" style={{ marginTop: 44 }}>Ограничения: один раз и только первое пополнение</h2>
+          <h2 id="s-ogranicheniya" style={{ marginTop: 44 }}>Ограничения: до {price(raw.bonusCap)}, один раз и до первой оплаты</h2>
           <ul className="list-check list-minus">
-            {(raw.conditions || []).slice(0, 2).map((c) => (
+            {(raw.conditions || []).map((c) => (
               <li key={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</li>
             ))}
-            <li>Если аккаунт уже пополняли, удвоения на нём не будет</li>
-            <li>Потолок бонуса и правила возврата бонусной части в условиях не названы: перед крупным платежом уточните у поддержки</li>
-            <li>Срок окончания не объявлен: мы пересверяем условия раз в 30 дней, дата проверки вверху страницы</li>
+            <li>Если аккаунт уже пополняли, бонуса на нём не будет</li>
+            <li>После {ruDate(raw.validUntil)} код не работает, и мы убираем его с сайта</li>
             <li>Бонус не меняет цену тарифов: после того как баланс израсходован, списания идут по обычному прайсу</li>
           </ul>
         </div>
@@ -336,7 +342,7 @@ export default async function PromoProviderPage({ params }) {
         <section className="section-tight paper">
           <div className="wrap" style={{ maxWidth: 860 }}>
             <div className="notice">
-              <strong>Код {promo.code}, +100% к первому пополнению.</strong> Скопируйте код и введите его до первой оплаты.
+              <strong>Код {promo.code}, +100% к первому пополнению, до {price(promo.bonusCap)}.</strong> Скопируйте код и активируйте его до первой оплаты. Код {promoPeriod(promo)}.
               <div className="row mt">
                 <PromoCode code={promo.code} provider={slug} />
                 <OutLink provider={provider} campaign={campaign} content={`${promo.id}_end`} goalName="promo_click" className="btn btn-brass btn-sm">

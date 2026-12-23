@@ -3,7 +3,7 @@ import PageHead from '@/components/PageHead';
 import JsonLd from '@/components/JsonLd';
 import OutLink from '@/components/OutLink';
 import PromoCode from '@/components/PromoCode';
-import { PROMOS, PROMOS_HIDDEN, HAS_PROMOS, promoFor } from '@/lib/promos';
+import { PROMOS, PROMOS_HIDDEN, HAS_PROMOS, promoFor, promoPeriod } from '@/lib/promos';
 import { STATS } from '@/lib/data';
 import { plural, ruDate } from '@/lib/format';
 import { absUrl } from '@/lib/site';
@@ -120,7 +120,7 @@ export default function PromosPage() {
                   )}
 
                   <p className="faint" style={{ marginTop: 10, fontSize: '0.85rem' }}>
-                    {p.validUntil ? `действует до ${ruDate(p.validUntil)}` : 'без объявленного срока окончания'}
+                    {promoPeriod(p, 'без объявленного срока окончания')}
                     {p.provider.affiliateStatus === 'active'
                       ? '. Переход партнёрский: при оформлении мы получим вознаграждение, цена для вас не меняется'
                       : ''}
@@ -132,8 +132,8 @@ export default function PromosPage() {
 
           <div className="grid-2 mt-lg">
             <div className="notice">
-              <strong>Почему здесь мало акций.</strong> Мы публикуем только то, что проверили
-              руками: промокод введён, скидка применилась, ограничения записаны. Витрины
+              <strong>Почему здесь мало акций.</strong> Мы публикуем только то, что
+              сверили с условиями провайдера: срок, потолок скидки и ограничения записаны. Витрины
               из сотни непроверенных купонов дают обратный эффект: половина кодов не работает
             </div>
             <div className="notice">

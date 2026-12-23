@@ -12,7 +12,7 @@ export default function FeaturedPartner({ task = null, place = 'page', compact =
     <aside className={`featured${compact ? ' featured-compact' : ''}`} aria-label={f.adLabel || 'Реклама'}>
       <div className="featured-top">
         <span className="adbar-label">{f.adLabel || 'Реклама'}</span>
-        <span className="featured-label">{f.label}</span>
+        {f.label && <span className="featured-label">{f.label}</span>}
         <Link href={`/provajdery/${p.slug}`} className="featured-name">{p.name}</Link>
         {f.min && <span className="featured-price">тарифы от {price(f.min)} в месяц</span>}
       </div>
@@ -25,7 +25,7 @@ export default function FeaturedPartner({ task = null, place = 'page', compact =
       <div className="featured-foot">
         {f.promo && (
           <span className="featured-promo" title={f.promo.hint}>
-            {f.promo.text}: <b>{f.promo.code}</b>
+            {f.promo.text}: <b>{f.promo.code}</b>{f.promo.period ? ` ${f.promo.period}` : ''}
           </span>
         )}
         <div className="row">

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import OutLink from '@/components/OutLink';
 import PromoCode from '@/components/PromoCode';
-import { promoFor } from '@/lib/promos';
+import { promoFor, promoPeriod } from '@/lib/promos';
 import { ruDate } from '@/lib/format';
 
 /**
@@ -29,7 +29,7 @@ export default function ProviderPromo({ provider, campaign, content, style }) {
         </Link>
       </div>
       <p className="disclosure" style={{ margin: '10px 0 0' }}>
-        Условия сверены {ruDate(promo.verifiedAt)}, {promo.validUntil ? `действует до ${ruDate(promo.validUntil)}` : 'срок окончания не объявлен'}
+        Условия сверены {ruDate(promo.verifiedAt)}, {promoPeriod(promo)}
       </p>
     </div>
   );

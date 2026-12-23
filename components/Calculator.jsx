@@ -538,13 +538,13 @@ export default function Calculator({ payload, presetTask = null, presetGeo = 'an
           </div>
         )}
 
-        {payload.featured && results.length > 0 && (() => {
+        {payload.featured?.promo && results.length > 0 && (() => {
           const ad = payload.providers.find((x) => x.slug === payload.featured.slug);
           if (!ad) return null;
           return (
             <div className="adbar" aria-label="Реклама">
               <span className="adbar-label">{payload.featured.adLabel || 'Реклама'}</span>
-              <span className="adbar-text"><b>{ad.name}</b>: {payload.featured.promo?.text} по промокоду <code className="cv5-code">{payload.featured.promo?.code}</code></span>
+              <span className="adbar-text"><b>{ad.name}</b>: {payload.featured.promo.text}, по промокоду <code className="cv5-code">{payload.featured.promo.code}</code>{payload.featured.promo.period ? ` ${payload.featured.promo.period}` : ''}</span>
               <OutLink provider={ad} campaign={`${campaign}_ad`} goalName="featured_click" className="btn btn-ghost btn-sm">Перейти</OutLink>
             </div>
           );
@@ -571,7 +571,7 @@ export default function Calculator({ payload, presetTask = null, presetGeo = 'an
             return (
               <li key={pr.slug}>
                 <article className={`rc5${top ? ' rc5-top' : ''}${feat ? ' rc5-feat' : ''}`}>
-                  {feat && <span className="rc5-ribbon">{feat.label} · {feat.promo?.text}</span>}
+                  {feat?.label && <span className="rc5-ribbon">{feat.label} · {feat.promo?.ribbon || feat.promo?.text}</span>}
                   {pr.logo ? (
                     <span className={pr.logo.dark ? 'rc5-logo rc5-img rc5-dark' : 'rc5-logo rc5-img'} aria-hidden="true">
                       <img src={pr.logo.src} alt={`Логотип ${pr.name}`} width="40" height="40" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />

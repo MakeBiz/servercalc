@@ -5,7 +5,7 @@ import paymentsData from '@/data/payments.json';
 import { price } from '@/lib/format';
 import { byPrice, planSentence, checkedAt, dmy, taskLead, geoLead } from '@/lib/answer-first';
 import { SERVICE_PROVIDERS, servicesOf, serviceBlock } from '@/lib/provider-services';
-import { PROMO_PAGE_PROVIDERS, promoFor } from '@/lib/promos';
+import { PROMO_PAGE_PROVIDERS, promoFor, promoPeriod, bonusOf } from '@/lib/promos';
 
 /**
  * llms-full.txt для ИИ-поисковиков (23.10.2026, метод ВИДНО): полный текст главных
@@ -101,10 +101,10 @@ export function GET() {
     if (!p) continue;
     const cheapest = [...VISIBLE_PLANS].filter((x) => x.providerSlug === s).sort(byPrice)[0];
     out.push(`## Промокод ${p.provider.name}: ${p.code}`, absUrl(`/akcii/${s}/`));
-    out.push(`${p.benefit} Условия сверены ${dmy(p.verifiedAt)}.`);
+    out.push(`${p.benefit} Код ${promoPeriod(p)}. Условия сверены ${dmy(p.verifiedAt)}.`);
     out.push(`Как применить: ${p.mechanics}.`);
     (p.conditions || []).forEach((c) => out.push(`- ${c}`));
-    if (cheapest) out.push(`Пример: ${cheapest.name} за ${price(cheapest.priceRub)} в месяц. Пополнение на 3 месяца (${price(cheapest.priceRub * 3)}) с промокодом даёт на балансе ${price(cheapest.priceRub * 6)}, этого хватает на 6 месяцев.`);
+    if (cheapest) out.push(`Пример: ${cheapest.name} за ${price(cheapest.priceRub)} в месяц. Первое пополнение на ${price(3000)} с промокодом даёт на балансе ${price(3000 + bonusOf(p, 3000))}.`);
     out.push('');
   }
 

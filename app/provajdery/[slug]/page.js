@@ -6,7 +6,7 @@ import Toc from '@/components/Toc';
 import OutLink from '@/components/OutLink';
 import { withRef, refRel } from '@/lib/reflink';
 import ProviderPromo from '@/components/ProviderPromo';
-import { promoFor } from '@/lib/promos';
+import { promoFor, promoPeriod } from '@/lib/promos';
 import { PROMO_TEXTS } from '@/lib/promo-texts';
 import JsonLd from '@/components/JsonLd';
 import Freshness from '@/components/Freshness';
@@ -105,7 +105,7 @@ export default async function ProviderPage({ params }) {
   if (livePromo && pt) {
     extraFaq.push({
       q: `Есть ли промокод ${provider.name}?`,
-      a: `Да, ${livePromo.code}: ${provider.name} добавляет к первому пополнению баланса столько же, то есть +100%. Код активируется один раз, при первом пополнении. Условия сверены ${ruDate(livePromo.verifiedAt)}, срок окончания не объявлен. Как применить и сколько это в рублях на тарифах, разобрали на странице промокода ${provider.name}.`,
+      a: `Да, ${livePromo.code}: ${provider.name} добавляет к первому пополнению баланса столько же${livePromo.bonusCap ? `, но не больше ${price(livePromo.bonusCap)}` : ''}. Код активируется один раз, до первой оплаты, ${promoPeriod(livePromo)}. Условия сверены ${ruDate(livePromo.verifiedAt)}. Как применить и сколько это в рублях на тарифах, разобрали на странице промокода ${provider.name}.`,
     });
     const sorted = [...plans].filter((p) => p.billing !== 'hour').sort((x, y) => x.priceRub - y.priceRub);
     const msk = sorted.find((p) => p.location === 'Москва');

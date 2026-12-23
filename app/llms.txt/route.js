@@ -10,7 +10,7 @@ import { PAIRS, pairTitle } from '@/lib/compare';
 import { bonusPartnersText } from '@/lib/data';
 import { PARTNER_BONUS } from '@/lib/quality';
 import { allPosts } from '@/lib/news';
-import { PROMO_PAGE_PROVIDERS, promoFor, PROMOS, HAS_PROMOS } from '@/lib/promos';
+import { PROMO_PAGE_PROVIDERS, promoFor, PROMOS, HAS_PROMOS, promoPeriod } from '@/lib/promos';
 
 /**
  * llms.txt — визитка сайта для AI-поисковиков (ChatGPT, Perplexity, Яндекс Нейро).
@@ -107,7 +107,7 @@ export function GET() {
       ? [
           '## Акции и промокоды',
           link('Акции и промокоды VPS-провайдеров', '/akcii', `${PROMOS.length} проверенных акций с датой сверки`),
-          ...PROMO_PAGE_PROVIDERS.filter((s) => promoFor(s)).map((s) => { const p = promoFor(s); return link(`Промокод ${p.provider.name} ${p.code}`, `/akcii/${s}`, `${p.short || p.title}, как применить и сколько это в рублях на тарифах, условия сверены ${dmy(p.verifiedAt)}`); }),
+          ...PROMO_PAGE_PROVIDERS.filter((s) => promoFor(s)).map((s) => { const p = promoFor(s); return link(`Промокод ${p.provider.name} ${p.code}`, `/akcii/${s}`, `${p.short || p.title}, ${promoPeriod(p)}, как применить и сколько это в рублях на тарифах, условия сверены ${dmy(p.verifiedAt)}`); }),
           '',
         ]
       : []),
