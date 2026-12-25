@@ -5,6 +5,7 @@ import PageHead from '@/components/PageHead';
 import JsonLd from '@/components/JsonLd';
 import OutLink from '@/components/OutLink';
 import ProviderPromo from '@/components/ProviderPromo';
+import { promoFor } from '@/lib/promos';
 import { allPosts, getPost, rubricName } from '@/lib/news';
 import { getProvider, minPriceOf, plansOf } from '@/lib/data';
 import { price, ruDate } from '@/lib/format';
@@ -63,6 +64,24 @@ export default async function PostPage({ params }) {
       .filter(Boolean);
     if (cut > 0 && plans.length) lead = { head: post.html.slice(0, cut + 4), rest: post.html.slice(cut + 4), plans };
   }
+
+  // Блок «чем заменить» (25.12.2026, план 385): поле leadAlt во фронтматтере, когда материал
+  // не про одного провайдера (например, повышение цен у провайдера без партнёрки).
+  // По каждому провайдеру из списка самый дешёвый тариф в России из каталога, кнопка через
+  // OutLink, промокод через ProviderPromo (сам скрывается, если акции нет). Текст не меняется
+  let alt = null;
+  if (!lead && post.leadAlt.length) {
+    const cut = post.html.indexOf('</p>');
+    const rows = post.leadAlt
+      .map((s) => {
+        const pr = getProvider(s);
+        const plan = pr ? plansOf(pr.slug).filter((p) => p.geo === 'ru')[0] : null;
+        return pr && plan ? { provider: pr, plan } : null;
+      })
+      .filter(Boolean);
+    if (cut > 0 && rows.length) alt = { head: post.html.slice(0, cut + 4), rest: post.html.slice(cut + 4), rows };
+  }
+  const altPromo = alt ? alt.rows.find((r) => promoFor(r.provider.slug)) : null;
 
   return (
     <>
@@ -156,6 +175,63 @@ export default async function PostPage({ params }) {
                 </div>
               </div>
               <div className="prose" dangerouslySetInnerHTML={{ __html: lead.rest }} />
+            </article>
+          ) : alt ? (
+            <article>
+              <div className="prose" dangerouslySetInnerHTML={{ __html: alt.head }} />
+              <div style={{ margin: '28px 0' }}>
+                <div className="eyebrow">
+                  <span className="label label-brass">Чем заменить: тарифы в России из каталога</span>
+                </div>
+                <div className="tbl-wrap">
+                  <div className="tbl-scroll">
+                    <table className="tbl">
+                      <thead>
+                        <tr>
+                          <th>Провайдер и тариф</th>
+                          <th>CPU × RAM</th>
+                          <th>Диск</th>
+                          <th style={{ textAlign: 'right' }}>Цена в месяц</th>
+                          <th />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {alt.rows.map(({ provider: pr, plan: p }) => (
+                          <tr key={p.id}>
+                            <td style={{ fontWeight: 600 }}>
+                              {pr.name}, {p.name}
+                              {p.location && <div className="faint" style={{ fontSize: '0.75rem', fontWeight: 400 }}>{p.location}</div>}
+                            </td>
+                            <td className="td-num">{p.cpu} × {p.ram} ГБ</td>
+                            <td className="td-num">{p.disk} ГБ <span className="faint">{p.diskType}</span></td>
+                            <td className="td-price" style={{ textAlign: 'right' }}>{price(p.priceRub)}</td>
+                            <td style={{ textAlign: 'right' }}>
+                              <OutLink provider={pr} campaign={`news_${pr.slug}`} content={slug} goalName="news_click" className="btn btn-ghost btn-sm">
+                                Открыть
+                              </OutLink>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <p className="faint" style={{ fontSize: '0.8125rem', margin: '8px 0 0' }}>
+                  Самый дешёвый тариф каждого провайдера в России, цены из каталога ServerCalc, проверены {ruDate(alt.rows.map((r) => r.plan.verifiedAt).sort()[0])}. <Link href="/vps/rossiya/" className="link-brass">Все VPS в России</Link>
+                </p>
+                {altPromo && <ProviderPromo provider={altPromo.provider} campaign={`news_${altPromo.provider.slug}_lead`} content={slug} />}
+                <div className="row mt">
+                  <Link href="/kalkulyator/" className="btn btn-ghost">
+                    Подобрать замену в калькуляторе
+                  </Link>
+                  {(post.leadBudgets || []).map((b) => (
+                    <Link key={b} href={`/kalkulyator/?task=sajt&budget=${b}`} className="btn btn-ghost">
+                      Сайт на VPS до {price(b)}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <div className="prose" dangerouslySetInnerHTML={{ __html: alt.rest }} />
             </article>
           ) : (
             <article className="prose" dangerouslySetInnerHTML={{ __html: post.html }} />

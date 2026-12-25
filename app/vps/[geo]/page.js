@@ -150,6 +150,18 @@ export default async function GeoPage({ params }) {
                   ))}
                 </>
               )}
+              {content?.cities?.length > 0 && (
+                <>
+                  {' '}По городам:{' '}
+                  {content.cities.map((c, i) => (
+                    <span key={c.href}>
+                      {i > 0 && ', '}
+                      <Link href={c.href} className="link-brass">{c.label}</Link>
+                    </span>
+                  ))}
+                  .
+                </>
+              )}
             </div>
           </div>
         </section>
