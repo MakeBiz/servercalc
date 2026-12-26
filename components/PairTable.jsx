@@ -36,7 +36,7 @@ export default function PairTable({ A, B, campaign }) {
     ...FEATURE_KEYS.map((k) => [LABEL[k] || FEATURE_NAMES[k], (s) => yes(s.features.includes(k))]),
     ['Оплата', (s) => s.pay.join(', ') || 'смотрите на сайте провайдера'],
     ['Предоплата', (s) => (s.allPrepay ? 'все тарифы за срок вперёд' : s.prepay ? 'у части тарифов' : 'помесячно')],
-    ['Промокод', (s) => (s.promos.length ? s.promos.map((p) => p.code || p.title).join(', ') : 'нет')],
+    ['Скидка или промокод', (s) => (s.promos.length ? s.promos.map((p) => p.code || p.title).join(', ') : 'нет')],
   ];
   return (
     <div className="tbl-wrap mt-lg">

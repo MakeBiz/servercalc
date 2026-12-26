@@ -75,10 +75,10 @@ export default async function ComparePage({ params }) {
   if (geoOnlyA.length) short.push(`Локации только у ${A}: ${list(geoOnlyA)}`);
   if (geoOnlyB.length) short.push(`Локации только у ${B}: ${list(geoOnlyB)}`);
   if (a.promos.length || b.promos.length) {
-    short.push(`Действующий промокод есть у ${[a, b].filter((x) => x.promos.length).map((x) => x.provider.name).join(' и ')}`);
+    short.push(`Действующая скидка есть у ${[a, b].filter((x) => x.promos.length).map((x) => x.provider.name).join(' и ')}`);
   }
 
-  const promoText = (x) => (x.promos.length ? x.promos.map((p) => `${p.title}${p.code ? `, код ${p.code}` : ''}`).join('; ') : 'сверенных промокодов в каталоге нет');
+  const promoText = (x) => (x.promos.length ? x.promos.map((p) => `${p.title}${p.code ? `, код ${p.code}` : ''}`).join('; ') : 'сверенных скидок в каталоге нет');
 
   const faq = [
     { q: `Что дешевле: ${title}?`, a: `${cheaperLine(a, b)}. Стартовая цена это самый дешёвый сверенный тариф, итог зависит от конфигурации и локации` },
@@ -94,7 +94,7 @@ export default async function ComparePage({ params }) {
     ['Локации', list(a.geos.map((g) => g.name)), list(b.geos.map((g) => g.name))],
     ['Возможности', list(a.reqs.map((r) => r.short)), list(b.reqs.map((r) => r.short))],
     ['Задачи', list(a.tasks.map((t) => t.name)), list(b.tasks.map((t) => t.name))],
-    ['Промокод', promoText(a), promoText(b)],
+    ['Скидка или промокод', promoText(a), promoText(b)],
   ];
 
   const pickA = [];
@@ -106,8 +106,8 @@ export default async function ComparePage({ params }) {
   if (taskOnlyB.length) pickB.push(`задача из списка: ${list(taskOnlyB.map((t) => t.toLowerCase()))}`);
   if (reqOnlyA.length) pickA.push(`важно: ${list(reqOnlyA.map((r) => r.toLowerCase()))}`);
   if (reqOnlyB.length) pickB.push(`важно: ${list(reqOnlyB.map((r) => r.toLowerCase()))}`);
-  if (a.promos.length && !b.promos.length) pickA.push('хотите воспользоваться промокодом');
-  if (b.promos.length && !a.promos.length) pickB.push('хотите воспользоваться промокодом');
+  if (a.promos.length && !b.promos.length) pickA.push('хотите воспользоваться скидкой');
+  if (b.promos.length && !a.promos.length) pickB.push('хотите воспользоваться скидкой');
 
   const others = PAIRS.filter((p) => p.slug !== slug).slice(0, 3);
 

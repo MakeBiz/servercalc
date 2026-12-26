@@ -59,7 +59,9 @@ export async function generateMetadata({ params }) {
   const min = minPriceOf(slug);
   const count = plans.length;
   const priced = latest(plans.map((p) => p.verifiedAt));
-  const promo = PROMOS.some((x) => x.provider && x.provider.slug === slug);
+  // 26.12.2026: «промокод» только там, где он есть; у VDSina и Fornex скидка по ссылке без кода
+  const deals = PROMOS.filter((x) => x.provider && x.provider.slug === slug);
+  const promo = deals.length ? (deals.some((x) => x.code) ? 'промокод' : 'скидка') : null;
   const tariffs = `${count} ${plural(count, 'тариф', 'тарифа', 'тарифов')}`;
   // Метод журнала, замер 07.11.2026: брендовые запросы на 4-10 месте и 0 кликов, поэтому цифра в title.
   // 28.11.2026: в title и description то, чего нет на сайте самого провайдера: месяц сверки цен,
@@ -70,10 +72,10 @@ export async function generateMetadata({ params }) {
   }
   return {
     title: min
-      ? seoTitle(`${provider.name}: цены VPS на ${monthYear(priced)} от ${price(min)}/мес, ${promo ? 'промокод' : 'аналоги'} и обзор`)
+      ? seoTitle(`${provider.name}: цены VPS на ${monthYear(priced)} от ${price(min)}/мес, ${promo || 'аналоги'} и обзор`)
       : `${provider.name}: обзор провайдера, тарифы и цены VPS (ВПС)`,
     description: min
-      ? `${provider.name}: ${tariffs} VPS от ${price(min)} в месяц, цены сверены ${ruDate(priced)}. Таблица тарифов, плюсы и ограничения${promo ? ', действующий промокод' : ''}, с кем сравнить`
+      ? `${provider.name}: ${tariffs} VPS от ${price(min)} в месяц, цены сверены ${ruDate(priced)}. Таблица тарифов, плюсы и ограничения${promo === 'промокод' ? ', действующий промокод' : promo ? ', действующая скидка' : ''}, с кем сравнить`
       : clipSentence(`${provider.name}: ${provider.description}`, 155),
     alternates: { canonical: `/provajdery/${slug}` },
   };
