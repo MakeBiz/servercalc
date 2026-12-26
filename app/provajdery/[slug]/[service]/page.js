@@ -29,6 +29,28 @@ export async function generateMetadata({ params }) {
   };
 }
 
+// Свои разделы страницы сервиса (26.12.2026): выбор под задачу и частые ошибки, поле extra в data/provider-services.json
+function Extra({ x }) {
+  return (
+    <section className="section paper">
+      <div className="wrap">
+        <h2 id={x.id}>{x.h2}</h2>
+        {(x.p || []).map((t) => (
+          <p key={t.slice(0, 40)} style={{ maxWidth: 760 }}>{t}</p>
+        ))}
+        {x.rows && <Table s={{ cols: x.cols, rows: x.rows }} />}
+        {x.list && (
+          <ul className="list-check list-minus" style={{ maxWidth: 760 }}>
+            {x.list.map((t) => (
+              <li key={t.slice(0, 40)}>{t}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function Table({ s }) {
   const head = (
     <thead>
@@ -155,6 +177,7 @@ export default async function ServicePage({ params }) {
       <Toc
         items={[
           { id: 's-kak', label: 'Как устроено' },
+          ...(s.extra || []).map((x) => ({ id: x.id, label: x.label })),
           { id: 's-tablica', label: s.tableTitle },
           { id: 's-byudzhet', label: 'Бюджет' },
           { id: 's-faq', label: 'Частые вопросы' },
@@ -193,6 +216,10 @@ export default async function ServicePage({ params }) {
           </div>
         </div>
       </section>
+
+      {(s.extra || []).map((x) => (
+        <Extra key={x.id} x={x} />
+      ))}
 
       <section className="section paper-alt" id="ceny">
         <div className="wrap">

@@ -1,6 +1,7 @@
 ---
 title: "Timeweb Cloud второй в рейтинге партнёрских программ CNews"
 date: 2026-08-03
+noindex: true
 rubric: novosti
 provider: timeweb
 description: "CNewsMarket опубликовал рейтинг партнёрских сетей российских IaaS-провайдеров за 2026 год. Timeweb Cloud занял второе место с 240 баллами. Разбираем, что стоит за цифрами и что из этого важно тому, кто выбирает сервер"

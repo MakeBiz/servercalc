@@ -118,7 +118,7 @@ export function GET() {
     // 24.11.2026: все материалы журнала и новостей. До этого здесь была одна статья из 40,
     // и нейросети не видели гайды с расчётами (1С, n8n, Telegram-бот, экономия)
     '## Материалы журнала и новости',
-    ...allPosts().filter((p) => p.slug !== 'kak-vybrat-vps-hosting').map((p) => link(p.title, `/novosti/${p.slug}`, p.description || null)),
+    ...allPosts().filter((p) => !p.noindex && p.slug !== 'kak-vybrat-vps-hosting').map((p) => link(p.title, `/novosti/${p.slug}`, p.description || null)),
     '',
   ].join('\n');
 

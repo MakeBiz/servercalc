@@ -94,7 +94,7 @@ export default function sitemap() {
     priority: 0.7,
   }));
 
-  const postUrls = posts.map((p) => ({
+  const postUrls = posts.filter((p) => !p.noindex).map((p) => ({
     url: absUrl(`/novosti/${p.slug}`),
     lastModified: new Date(p.updated || p.date),
     changeFrequency: 'monthly',
