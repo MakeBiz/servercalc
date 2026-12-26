@@ -16,6 +16,12 @@ import { taskAnswer, geoAnswer, itemListLd } from '@/lib/geo-answer';
 import { geoLead, checkedAt, checkedLine, yearOf } from '@/lib/answer-first';
 import { absUrl } from '@/lib/site';
 import { fitDescription } from '@/lib/seo';
+import { GEO_OWN } from '@/lib/geo-own';
+import { REWRITTEN } from '@/lib/cheap-own';
+import { pickPlans } from '@/lib/pick-engine';
+import PickCards from '@/components/PickCards';
+import Facts from '@/components/Facts';
+import ClientOnly from '@/components/ClientOnly';
 
 export function generateStaticParams() {
   return ALL_GEO_PAGES.map((g) => ({ geo: g.slug }));
@@ -79,6 +85,11 @@ export default async function GeoPage({ params }) {
     ? [...(quick ? [quick.faq] : []), ...(pay ? [pay] : []), ...(content?.faq || [])]
     : [...(content?.faq || []), ...(quick ? [quick.faq] : [])];
   const pageUrl = absUrl(`/vps/${slug}/`);
+  // 26.12.2026: свой отбор, таблицы и ошибки у слабых страниц, повторяющиеся карточки провайдеров убраны
+  const own = GEO_OWN[slug] || null;
+  const picks = own?.slots && plans.length ? pickPlans(plans, own.slots) : [];
+  const facts = own ? own.facts() : [];
+  const shown = own ? plans.slice(0, 12) : plans;
   const topPlans = geo.country ? plans.slice(0, 5) : [];
   const childCountries = geo.country ? [] : COUNTRY_PAGES.filter((c) => c.parent === slug);
 
@@ -98,7 +109,7 @@ export default async function GeoPage({ params }) {
         />
       )}
 
-      {quick && <JsonLd data={itemListLd(geo.h1, pageUrl, plans, providers, checked)} />}
+      {quick && <JsonLd data={itemListLd(geo.h1, pageUrl, plans, providers, own && checked < REWRITTEN ? REWRITTEN : checked)} />}
 
       <PageHead
         eyebrow={plans.length ? checkedLine(checked) : 'География'}
@@ -125,11 +136,14 @@ export default async function GeoPage({ params }) {
 
       <Toc
         items={[
+          picks.length > 0 && { id: 's-otbor', label: own.picksH2 },
           topPlans.length > 0 && { id: 's-deshevye', label: 'Самые дешёвые' },
           { id: 's-komu', label: 'Кому подходит' },
+          ...facts.map((f, i) => ({ id: `s-f${i + 1}`, label: f.h2 })),
+          ...(own?.sections || []).map((x, i) => ({ id: `s-o${i + 1}`, label: x.h2 })),
           { id: 's-podbor', label: 'Подбор сервера' },
           { id: 's-tarify', label: 'Тарифы' },
-          { id: 's-provajdery', label: 'Провайдеры' },
+          !own && { id: 's-provajdery', label: 'Провайдеры' },
           faqAll.length > 0 && { id: 's-faq', label: 'Частые вопросы' },
         ]}
       />
@@ -189,6 +203,15 @@ export default async function GeoPage({ params }) {
         </section>
       )}
 
+      {picks.length > 0 && (
+        <section className="section-tight paper">
+          <div className="wrap">
+            <h2 id="s-otbor" style={{ marginBottom: 18 }}>{own.picksH2}</h2>
+            <PickCards picks={picks} campaign={CAMPAIGN.geo(slug)} geo={geo.code} />
+          </div>
+        </section>
+      )}
+
       <section className="section paper">
         <div className="wrap">
           <div className="eyebrow">
@@ -222,6 +245,38 @@ export default async function GeoPage({ params }) {
         </div>
       </section>
 
+      {facts.map((f, i) => (
+        <section className={`section ${i % 2 ? 'paper' : 'paper-alt'}`} key={f.h2}>
+          <div className="wrap" style={{ maxWidth: 900 }}>
+            <h2 id={`s-f${i + 1}`} style={{ marginBottom: 12 }}>{f.h2}</h2>
+            {f.lead && <p className="dim">{f.lead}</p>}
+            <Facts cols={f.cols} rows={f.rows} note={f.note} />
+          </div>
+        </section>
+      ))}
+      {(own?.sections || []).map((x, i) => (
+        <section className="section-tight paper" key={x.h2}>
+          <div className="wrap" style={{ maxWidth: 860 }}>
+            <h2 id={`s-o${i + 1}`} style={{ marginBottom: 14 }}>{x.h2}</h2>
+            <div className="stack">
+              {x.paras.map((para, j) => (
+                <p className="dim" key={j}>
+                  {(Array.isArray(para) ? para : [para]).map((t, k) => (typeof t === 'string' ? <span key={k}>{t}</span> : <Link key={k} href={t.href} className="link-brass">{t.text}</Link>))}
+                </p>
+              ))}
+            </div>
+          </div>
+        </section>
+      ))}
+      {own && (
+        <section className="section-tight paper">
+          <div className="wrap" style={{ maxWidth: 860 }}>
+            <h2 id="s-oshibki" style={{ marginBottom: 14 }}>Частые промахи с сервером {geo.inName || own.inWhere}</h2>
+            <ul className="list-check list-minus">{own.mistakes.map((m) => <li key={m}>{m}</li>)}</ul>
+          </div>
+        </section>
+      )}
+
       {['ru', 'eu'].includes(geo.code) && (
         <section className="section-tight paper">
           <div className="wrap">
@@ -236,7 +291,13 @@ export default async function GeoPage({ params }) {
             <span className="label label-brass">Подбор</span>
           </div>
           <h2 id="s-podbor" style={{ marginBottom: 24 }}>{geo.inName ? `Подберём сервер ${geo.inName}` : `Подберём сервер с локацией ${geo.name}`}</h2>
-          <Calculator payload={payload} presetGeo={geo.country ? geo.parent : slug} presetCountry={geo.country || null} campaign={CAMPAIGN.geo(slug)} />
+          {own ? (
+            <ClientOnly fallback={<p><Link href={`/kalkulyator/?geo=${geo.country ? geo.parent : slug}`} className="btn btn-brass">Открыть подбор</Link></p>}>
+            <Calculator payload={payload} presetGeo={geo.country ? geo.parent : slug} presetCountry={geo.country || null} campaign={CAMPAIGN.geo(slug)} />
+            </ClientOnly>
+          ) : (
+            <Calculator payload={payload} presetGeo={geo.country ? geo.parent : slug} presetCountry={geo.country || null} campaign={CAMPAIGN.geo(slug)} />
+          )}
         </div>
       </section>
 
@@ -250,7 +311,7 @@ export default async function GeoPage({ params }) {
               <h2 id="s-tarify">{geo.inName ? `Тарифы VPS ${geo.inName}` : 'Тарифы с этой локацией'}</h2>
             </div>
             <Link href="/catalog" className="btn btn-ghost">
-              Весь каталог
+              {shown.length < plans.length ? `Все ${plans.length} в каталоге` : 'Весь каталог'}
             </Link>
           </div>
 
@@ -276,7 +337,7 @@ export default async function GeoPage({ params }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {plans.map((p) => {
+                    {shown.map((p) => {
                       const provider = providers.find((x) => x.slug === p.providerSlug);
                       return (
                         <tr key={p.id}>
@@ -303,6 +364,7 @@ export default async function GeoPage({ params }) {
         </div>
       </section>
 
+      {!own && (
       <section className="section paper-alt">
         <div className="wrap">
           <div className="eyebrow">
@@ -322,6 +384,7 @@ export default async function GeoPage({ params }) {
           </div>
         </div>
       </section>
+      )}
 
       {faqAll.length > 0 && (
         <section className="section paper">

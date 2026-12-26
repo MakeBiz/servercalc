@@ -68,7 +68,7 @@ export default function sitemap() {
 
   const pays = PAY_METHODS.map((m) => ({
     url: absUrl(`/vps-s-oplatoj/${m.slug}`),
-    lastModified: new Date(payDate()),
+    lastModified: new Date(payDate(m.slug)),
     changeFrequency: 'weekly',
     priority: 0.8,
   }));

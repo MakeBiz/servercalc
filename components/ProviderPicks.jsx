@@ -10,7 +10,7 @@ import { price, ruDate, termShort } from '@/lib/format';
  * стоит против рынка на той же конфигурации. Всё считается из базы при сборке, поэтому у каждого
  * провайдера таблицы свои и цены всегда на дату сверки
  */
-export const REBUILT_PROVIDERS = new Set(['adminvps', 'ethernetservers', 'fornex', 'racknerd', 'vdsina', 'vpsorg']);
+export const REBUILT_PROVIDERS = new Set(['adminvps', 'ethernetservers', 'fornex', 'fozzy', 'racknerd', 'regru', 'vdsina', 'vpsorg']);
 
 const SKIP_TASKS = new Set(['gpu', 'windows']);
 const MARKET_CONFIGS = [

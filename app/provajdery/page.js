@@ -1,11 +1,16 @@
 import FeaturedPartner from '@/components/FeaturedPartner';
 import PageHead from '@/components/PageHead';
-import ProviderCard from '@/components/ProviderCard';
+import Link from 'next/link';
+import OutLink from '@/components/OutLink';
+import { WHY_PROVIDER } from '@/lib/provider-why';
+import { paymentList } from '@/lib/payments';
 import JsonLd from '@/components/JsonLd';
 import FaqBlock from '@/components/FaqBlock';
-import { PROVIDERS, PAGE_PROVIDERS, STATS, isPageOnly, minPriceOf, plansOf, sortForProvidersPage } from '@/lib/data';
+import Facts from '@/components/Facts';
+import { PROVIDERS, PAGE_PROVIDERS, STATS, isPageOnly, plansOf, sortForProvidersPage } from '@/lib/data';
 import { CAMPAIGN } from '@/lib/utm';
-import { plural, ruDate } from '@/lib/format';
+import { plural, price, ruDate } from '@/lib/format';
+import { byPrice } from '@/lib/answer-first';
 import { absUrl } from '@/lib/site';
 
 export const metadata = {
@@ -14,6 +19,47 @@ export const metadata = {
     'Сравнение и рейтинг VPS-провайдеров (ВПС): российские и зарубежные, с партнёрством и без. У каждого своя страница с тарифами, ценами и ограничениями',
   alternates: { canonical: '/provajdery' },
 };
+
+const at = (slug, ram) => plansOf(slug).filter((p) => p.ram >= ram).sort(byPrice)[0] || null;
+
+/** 26.12.2026: одинаковые столбцы вместо карточек с описанием из обзора. Порядок прежний */
+function CompareTable({ list }) {
+  return (
+    <div className="tbl-wrap">
+      <div className="tbl-scroll">
+        <table className="tbl">
+          <thead>
+            <tr>
+              <th>Провайдер</th>
+              <th>За чем к нему идут</th>
+              <th>От 2 ГБ</th>
+              <th>От 8 ГБ</th>
+              <th>Оплата</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((p) => {
+              const [two, eight] = [at(p.slug, 2), at(p.slug, 8)];
+              return (
+                <tr key={p.slug}>
+                  <td><Link href={`/provajdery/${p.slug}/`} style={{ textDecoration: 'none', fontWeight: 600 }}>{p.name}</Link></td>
+                  <td className="dim" style={{ minWidth: 240 }}>{WHY_PROVIDER[p.slug] || p.pros?.[0]}</td>
+                  <td className="td-price">{two ? price(two.priceRub) : 'уточняется'}</td>
+                  <td className="td-price">{eight ? price(eight.priceRub) : 'нет'}</td>
+                  <td className="faint">{paymentList(p.slug).join(', ') || 'на сайте'}</td>
+                  <td style={{ textAlign: 'right' }}>
+                    <OutLink provider={p} campaign={CAMPAIGN.providers} content={p.slug} className="btn btn-brass btn-sm">Тарифы</OutLink>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
 
 export default function ProvidersPage() {
   // Провайдеры «только страница» (pageOnly) в подборе и списках не стоят, но обзор у них есть.
@@ -38,6 +84,20 @@ export default function ProvidersPage() {
       a: 'Без них сравнение было бы неполным. Провайдер попадает в каталог, если у него есть публичный прайс, который можно проверить, и линейка виртуальных серверов. В подборе партнёры сервиса получают прибавку 10 баллов, это описано в методологии, рекламное место стоит отдельно с пометкой «Реклама»',
     },
   ];
+
+  // Абзац-ответ (план Редакции 373): по две опоры, цена и условие, считаются из каталога
+  const cheap = (list, ram, f = () => true) => list.filter((p) => f(p) && at(p.slug, ram)).map((p) => ({ p, plan: at(p.slug, ram) })).sort((a, b) => a.plan.priceRub - b.plan.priceRub)[0];
+  const ru2 = cheap(ru, 2);
+  const ru8 = cheap(ru, 8);
+  const in2 = cheap(intl, 2);
+  const rows = [
+    ['Сервер в России и рубли', ru2, 'младший тариф с 2 ГБ'],
+    ['1С, база, магазин в России', ru8, 'от 8 ГБ памяти'],
+    ['Платить только за часы', cheap(PROVIDERS, 2, (p) => p.features?.hourly), 'временные стенды'],
+    ['Проверить до оплаты', cheap(PROVIDERS, 4, (p) => p.features?.testPeriod), 'есть тестовый период, 4 ГБ'],
+    ['Зарубежный сервер и карта МИР', cheap(intl, 2, (p) => paymentList(p.slug).includes('карта МИР')), 'от 2 ГБ'],
+    ['Минимум за рубежом', in2, 'от 2 ГБ, зарубежная карта'],
+  ].filter((r) => r[1]);
 
   return (
     <>
@@ -70,6 +130,31 @@ export default function ProvidersPage() {
       />
 
       <section className="section paper">
+        <div className="wrap" style={{ maxWidth: 960 }}>
+          <h2 style={{ marginBottom: 12 }}>С кого начать: ответ по ситуации</h2>
+          <p className="dim">
+            {ru2 && ru8 && in2 ? `Для сервера в России по цене впереди ${ru2.p.name}: от ${price(ru2.plan.priceRub)} за 2 ГБ${ru8.p.slug === ru2.p.slug ? ` и от ${price(ru8.plan.priceRub)} за 8 ГБ` : `, а за 8 ГБ ${ru8.p.name}: от ${price(ru8.plan.priceRub)}`}. За рубежом дешевле всего ${in2.p.name}, от ${price(in2.plan.priceRub)}. Цена не единственный довод, поэтому ниже провайдеры разложены по задачам.` : ''}
+          </p>
+          <Facts cols={['Что важно', 'Кто', 'Цена в месяц']} rows={rows.map(([k, r, note]) => [k, <Link key={k} href={`/provajdery/${r.p.slug}/`} className="link-brass">{r.p.name}</Link>, <span key="p">{price(r.plan.priceRub)}<span className="faint" style={{ display: 'block', fontSize: '0.8rem' }}>{note}</span></span>])} note="Берём самый дешёвый подходящий тариф каталога. Удобство панели и поддержку таблица не измеряет" />
+        </div>
+      </section>
+
+      <section className="section-tight paper">
+        <div className="wrap" style={{ maxWidth: 860 }}>
+          <h2 style={{ marginBottom: 14 }}>Как сузить двадцать провайдеров до двух</h2>
+          <ol className="dim" style={{ paddingLeft: 20, display: 'grid', gap: 10 }}>
+            <li>Уберите тех, кому не сможете заплатить. Российская карта сразу отсекает больше половины зарубежных компаний</li>
+            <li>Уберите тех, у кого нет нужной страны. Для персональных данных россиян остаются только российские площадки</li>
+            <li>Сравните цену на том объёме памяти, который понадобится через полгода, а не сегодня. Колонка «От 8 ГБ» часто меняет порядок</li>
+            <li>Двух оставшихся проверьте делом: закажите сервер на день, скопируйте проект и напишите в поддержку вечером в пятницу</li>
+          </ol>
+          <p className="mt">
+            Уже выбираете между двумя? <Link href="/sravnenie/" className="link-brass">Готовые сравнения</Link> показывают цену по шагам памяти
+          </p>
+        </div>
+      </section>
+
+      <section className="section paper">
         <div className="wrap">
           <div className="eyebrow">
             <span className="label">Российские провайдеры</span>
@@ -79,11 +164,7 @@ export default function ProvidersPage() {
             внутри страны
           </p>
           <FeaturedPartner place="providers" />
-          <div className="cards cards-2">
-            {sortForProvidersPage(ru).map((p) => (
-              <ProviderCard key={p.slug} provider={p} minPrice={minPriceOf(p.slug)} campaign={CAMPAIGN.providers} />
-            ))}
-          </div>
+          <CompareTable list={sortForProvidersPage(ru)} />
         </div>
       </section>
 
@@ -96,11 +177,7 @@ export default function ProvidersPage() {
             Локации в Европе, США, ОАЭ и по миру. Подходят, когда аудитория проекта за пределами
             России или нужна конкретная страна размещения
           </p>
-          <div className="cards cards-2">
-            {sortForProvidersPage(intl).map((p) => (
-              <ProviderCard key={p.slug} provider={p} minPrice={minPriceOf(p.slug)} campaign={CAMPAIGN.providers} />
-            ))}
-          </div>
+          <CompareTable list={sortForProvidersPage(intl)} />
         </div>
       </section>
 

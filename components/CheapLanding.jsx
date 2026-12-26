@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Landing from '@/components/Landing';
 import OutLink from '@/components/OutLink';
+import CheapOwn from '@/components/CheapOwn';
 import { getProvider } from '@/lib/data';
 import { checkedLine, planName, priceText, yearOf } from '@/lib/answer-first';
 import { price, plural, termShort } from '@/lib/format';
@@ -80,6 +81,7 @@ export function cheapMeta(c, path) {
 }
 
 export default function CheapLanding({ c, path }) {
+  if (c.own && c.first) return <CheapOwn c={c} path={path} />;
   const crumbs = [{ href: '/deshevye-vps', label: 'Дешёвые VPS' }];
   if (c.crumb) crumbs.push({ href: path, label: c.crumb });
   return (

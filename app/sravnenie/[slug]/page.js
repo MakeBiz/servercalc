@@ -12,7 +12,8 @@ import { price, ruDate } from '@/lib/format';
 import Landing from '@/components/Landing';
 import PairTable from '@/components/PairTable';
 import { checkedLine } from '@/lib/answer-first';
-import { pairPage } from '@/lib/pair-pages';
+import { pairPage, pairOwnPage } from '@/lib/pair-pages';
+import PairOwn from '@/components/PairOwn';
 import { seoTitle } from '@/lib/site';
 
 /**
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const pair = getPair(slug);
   if (!pair) return {};
-  const w = pairPage(slug);
+  const w = pairOwnPage(slug, pair.a, pair.b) || pairPage(slug);
   if (w) return { title: { absolute: w.metaTitle }, description: w.description, alternates: { canonical: `/sravnenie/${slug}` } };
   const a = side(pair.a);
   const b = side(pair.b);
@@ -56,6 +57,8 @@ export default async function ComparePage({ params }) {
   const { slug } = await params;
   const pair = getPair(slug);
   if (!pair) notFound();
+  const own = pairOwnPage(slug, pair.a, pair.b);
+  if (own) return <PairOwn w={own} />;
   const w = pairPage(slug);
   if (w) return <PairLanding w={w} />;
   const a = side(pair.a);

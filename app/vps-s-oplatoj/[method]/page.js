@@ -10,6 +10,9 @@ import { plansOf } from '@/lib/data';
 import { CAMPAIGN } from '@/lib/utm';
 import { price, plural, ruDate } from '@/lib/format';
 import { absUrl } from '@/lib/site';
+import { payOwn } from '@/lib/pay-own';
+import Facts from '@/components/Facts';
+import OutLink from '@/components/OutLink';
 
 export function generateStaticParams() {
   return PAY_METHODS.map((m) => ({ method: m.slug }));
@@ -50,7 +53,8 @@ export default async function PayPage({ params }) {
   const shortAnswer = list.length
     ? `Оплату ${m.name} принимают ${list.length} ${plural(list.length, 'провайдер', 'провайдера', 'провайдеров')} из каталога: ${list.map((p) => `${p.name}${p.minPrice ? ` (от ${price(p.minPrice)} в месяц)` : ''}`).join(', ')}. Самый доступный вариант сейчас ${cheapest.name}. Способы оплаты сверены по официальным страницам провайдеров ${ruDate(PAYMENTS_CHECKED)}`
     : `Среди провайдеров каталога сейчас нет тех, кто подтверждает оплату ${m.name}`;
-  const faq = [{ q: `Какие VPS можно оплатить ${m.name}`, a: shortAnswer }, ...m.faq];
+  const own = payOwn(method, m.key, list);
+  const faq = [{ q: `Какие VPS можно оплатить ${m.name}`, a: shortAnswer }, ...(own ? own.faq : m.faq)];
 
   return (
     <>
@@ -69,7 +73,7 @@ export default async function PayPage({ params }) {
           name: m.h1,
           url: pageUrl,
           // страница меняется и при сверке способов оплаты, и при сверке цен в таблице: дата та же, что в карте сайта
-          dateModified: payDate(),
+          dateModified: payDate(method),
           mainEntity: {
             '@type': 'ItemList',
             name: `Провайдеры VPS с оплатой ${m.name}`,
@@ -100,6 +104,57 @@ export default async function PayPage({ params }) {
         </div>
       </section>
 
+      {own ? (
+        <>
+          <section className="section paper">
+            <div className="wrap" style={{ maxWidth: 900 }}>
+              <h2 id="s-ceny" style={{ marginBottom: 12 }}>{own.priceH2}</h2>
+              <p className="dim">{own.priceLead}</p>
+              <Facts cols={['Память', 'В России от', 'За рубежом от']} rows={own.priceRows} note={`Цены в месяц, проверены ${ruDate(catalogDate())}`} />
+            </div>
+          </section>
+          <section className="section paper-alt">
+            <div className="wrap">
+              <h2 id="s-kto" style={{ marginBottom: 20 }}>Кто принимает оплату {m.name}</h2>
+              <div className="tbl-wrap">
+                <div className="tbl-scroll">
+                  <table className="tbl">
+                    <thead><tr>{own.cols.map((c) => <th key={c}>{c}</th>)}<th /></tr></thead>
+                    <tbody>
+                      {own.rows.map(({ p, cells }) => (
+                        <tr key={p.slug}>
+                          {cells.map((x, i) => <td key={i}>{i === 0 ? <Link href={`/provajdery/${p.slug}/`} style={{ textDecoration: 'none', fontWeight: 600 }}>{x}</Link> : x}</td>)}
+                          <td style={{ textAlign: 'right' }}><OutLink provider={p} campaign={`pay_${m.key}`} content={p.slug} className="btn btn-ghost btn-sm">Открыть</OutLink></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <p className="faint" style={{ marginTop: 12 }}>Сверено с разделами оплаты на сайтах провайдеров {ruDate(PAYMENTS_CHECKED)}</p>
+            </div>
+          </section>
+          {own.sections.map((x) => (
+            <section className="section-tight paper" key={x.h2}>
+              <div className="wrap" style={{ maxWidth: 860 }}>
+                <h2 style={{ marginBottom: 14 }}>{x.h2}</h2>
+                <div className="stack">
+                  {x.paras.map((para, j) => (
+                    <p className="dim" key={j}>{(Array.isArray(para) ? para : [para]).map((t, k) => (typeof t === 'string' ? <span key={k}>{t}</span> : <Link key={k} href={t.href} className="link-brass">{t.text}</Link>))}</p>
+                  ))}
+                </div>
+              </div>
+            </section>
+          ))}
+          <section className="section-tight paper">
+            <div className="wrap" style={{ maxWidth: 860 }}>
+              <h2 style={{ marginBottom: 14 }}>Где ошибаются при оплате</h2>
+              <ul className="list-check list-minus">{own.mistakes.map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
+          </section>
+        </>
+      ) : (
+        <>
       <section className="section paper">
         <div className="wrap">
           <h2 style={{ marginBottom: 20 }}>Провайдеры и способы оплаты</h2>
@@ -143,6 +198,8 @@ export default async function PayPage({ params }) {
           </div>
         </div>
       </section>
+        </>
+      )}
 
       <section className="section paper">
         <div className="wrap">
