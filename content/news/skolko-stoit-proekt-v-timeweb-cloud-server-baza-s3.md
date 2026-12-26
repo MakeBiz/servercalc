@@ -76,7 +76,7 @@ author: Редакция ServerCalc
 ## Читайте также
 
 - [Все сервисы Timeweb Cloud с ценами](/provajdery/timeweb/servisy/)
-- [Сколько стоит VPS в Timeweb Cloud в ноябре 2026](/novosti/skolko-stoit-vps-timeweb-cloud-noyabr-2026/)
+- [Сколько стоит VPS в Timeweb Cloud](/novosti/skolko-stoit-vps-timeweb-cloud-noyabr-2026/)
 - [Сколько на самом деле стоит сервер](/novosti/skolko-na-samom-dele-stoit-server/)
 
 Цены и условия сняты с официального сайта timeweb.cloud 1 ноября 2026, итог перед оплатой показывает калькулятор в панели провайдера.
