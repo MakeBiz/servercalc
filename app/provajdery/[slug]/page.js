@@ -68,7 +68,7 @@ export async function generateMetadata({ params }) {
   // промокод или с кем сравнить. Месяц берётся из даты последней сверки тарифов, а не из календаря
   const own = min ? providerMeta(slug, plans, priced) : null;
   if (own) {
-    return { title: seoTitle(own.title), description: own.description, alternates: { canonical: `/provajdery/${slug}` } };
+    return { title: own.absolute ? { absolute: own.title } : seoTitle(own.title), description: own.description, alternates: { canonical: `/provajdery/${slug}` } };
   }
   return {
     title: min
