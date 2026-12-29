@@ -2,10 +2,11 @@ import Link from 'next/link';
 import PageHead from '@/components/PageHead';
 import Toc from '@/components/Toc';
 import JsonLd from '@/components/JsonLd';
+import OutLink from '@/components/OutLink';
 import providersRaw from '@/data/providers.json';
 import index from '@/data/price-index.json';
 import { fitDescription } from '@/lib/seo';
-import { VISIBLE_PLANS, STATS } from '@/lib/data';
+import { VISIBLE_PLANS, STATS, getProvider } from '@/lib/data';
 import { CATALOG_HIDDEN } from '@/lib/catalog';
 import { num } from '@/lib/format';
 import { absUrl } from '@/lib/site';
@@ -68,16 +69,14 @@ const ANSWER = CLASSES.length
   ? `На ${dmy(CHECKED)} самый дешёвый VPS с серверами в России: ` +
     CLASSES.map((c) => `с ${c.ram} ГБ памяти ${planName(c.top[0])} за ${priceText(c.top[0])}`).join(', ') + '. '
   : '';
+// абзац-ответ в три предложения (Цикл 21.12.2026, план 382): цены по памяти с датой, итог индекса, кто поднял цены
 const LEAD =
   ANSWER +
-  `Из ${ROWS.length} тарифов VPS, которые мы сверяли с сайтами провайдеров и ${dmy(FROM)}, и ${dmy(TO)}, ` +
-  `${SAME} не изменились в цене, ${UP.length} подорожали${DOWN.length ? `, ${DOWN.length} подешевели` : ', ни один не подешевел'}. ` +
-  (leadTop ? `Сильнее всего подняли цены ${leadTop}. ` : '') +
-  (WITHDRAWN.length ? `Ещё ${WITHDRAWN.length} ${WITHDRAWN.length === 1 ? 'тариф снят' : 'тарифа сняты'} с продажи или заменены. ` : '') +
-  'Сравниваем одни и те же конфигурации в валюте провайдера, поэтому курс рубля на результат не влияет.';
+  `Индекс сравнивает цены одних и тех же тарифов на ${dmy(FROM)} и ${dmy(TO)}: ${UP.length} подорожали, ${SAME} не изменились${DOWN.length ? `, ${DOWN.length} подешевели` : ''}.` +
+  (leadTop ? ` Сильнее всего подняли цены ${leadTop}.` : '');
 
 export const metadata = {
-  title: { absolute: `Цены на VPS в России: ${MONTH} ${YEAR}. Самые дешёвые тарифы и что подорожало` },
+  title: { absolute: `Цены на VPS в России, ${MONTH} ${YEAR}: сравнение тарифов и рост цен` },
   description: fitDescription(
     `Самые дешёвые VPS в России с 1, 2, 4 и 8 ГБ памяти на ${dmy(CHECKED)} и как изменились цены ${ROWS.length} тарифов: ${UP.length} подорожали, ${DOWN.length ? `${DOWN.length} подешевели, ` : ''}${SAME} без изменений`,
     [['Сверка с сайтами провайдеров раз в месяц', 'Обновление раз в месяц']]
@@ -92,10 +91,19 @@ export default function PriceIndexPage() {
       a: `Да, но не у всех. С ${dmy(FROM)} по ${dmy(TO)} из ${ROWS.length} сверенных тарифов подорожали ${UP.length}, остальные ${SAME} держат цену. ${leadTop ? `Рост пришёлся на ${leadTop}` : ''}`,
     },
     {
-      q: 'Сколько сейчас стоит самый дешёвый VPS в России',
-      a: CHEAP.length
-        ? CHEAP.map((c) => `с ${c.label} от ${priceText(c.p)} (${planName(c.p)})`).join(', ') + `, цены на ${dmy(TO)}`
+      q: 'Сколько стоит VPS в России в месяц',
+      a: CLASSES.length
+        ? `На ${dmy(CHECKED)} самый дешёвый VPS с серверами в России стоит: ` +
+          CLASSES.map((c) => `с ${c.ram} ГБ памяти ${priceText(c.top[0])} (${planName(c.top[0])})`).join(', ')
         : 'Смотрите таблицу тарифов в каталоге',
+    },
+    {
+      q: 'Как сравнить тарифы VPS в России',
+      a: `Сравнивайте одну конфигурацию: ядра, память, диск и регион, при одинаковом сроке оплаты, потому что часть провайдеров показывает цену только при оплате за год. В таблице выше по три самых дешёвых провайдера на 1, 2, 4 и 8 ГБ памяти с датой сверки, в каталоге все ${RU.length} тарифов с серверами в России, а калькулятор подберёт тариф под ваши ядра и память`,
+    },
+    {
+      q: 'Кто поднимает цены на VPS в январе 2027',
+      a: 'AdminVPS поднял цены с 14 декабря 2026, RUVDS обновляет их с 31 декабря (в среднем не более 14,9%), FirstVDS с 1 января 2027 для действующих серверов (в среднем на 30%), Selectel с 13 января 2027. В RUVDS старую цену сохраняет продление до 30 декабря включительно, в Selectel до 12 января',
     },
     {
       q: 'Как считается индекс',
@@ -163,7 +171,7 @@ export default function PriceIndexPage() {
               <div className="tbl-scroll">
                 <table className="tbl">
                   <thead>
-                    <tr><th>Память</th><th>#</th><th>Провайдер и тариф</th><th>Конфигурация</th><th style={{ textAlign: 'right' }}>Цена в месяц</th><th>Сверено</th></tr>
+                    <tr><th>Память</th><th>#</th><th>Провайдер и тариф</th><th>Конфигурация</th><th style={{ textAlign: 'right' }}>Цена в месяц</th><th>Сверено</th><th></th></tr>
                   </thead>
                   <tbody>
                     {CLASSES.flatMap((c) =>
@@ -175,6 +183,7 @@ export default function PriceIndexPage() {
                           <td className="td-num">{p.cpu} × {p.ram} ГБ, {p.disk} ГБ {p.diskType || ''}</td>
                           <td className="td-price" style={{ textAlign: 'right' }}>{num(Math.round(p.priceRub))} ₽{termNote(p) ? <div className="faint" style={{ fontSize: '0.8rem' }}>{termNote(p)}</div> : null}</td>
                           <td className="td-num faint">{dmy(p.verifiedAt)}</td>
+                          <td style={{ textAlign: 'right' }}>{getProvider(p.providerSlug) ? <OutLink provider={getProvider(p.providerSlug)} campaign="indeks_cen_vps" content={p.providerSlug}>Перейти</OutLink> : null}</td>
                         </tr>
                       )),
                     )}
@@ -275,6 +284,9 @@ export default function PriceIndexPage() {
               <div key={f.q}><h3>{f.q}</h3><p className="dim">{f.a}</p></div>
             ))}
           </div>
+          <p className="dim mt-lg">
+            Кто и когда поднимает цены к 2027 году, с расчётом разницы за год: <Link href="/novosti/povyshenie-cen-hosting-yanvar-2027">повышение цен на хостинг в январе 2027</Link>
+          </p>
           <p className="dim mt-lg">
             Данные открыты: изменения цен в <a href="/indeks-cen-vps.json">indeks-cen-vps.json</a>, все текущие тарифы с датой сверки в <a href="/indeks-cen-vps.csv">indeks-cen-vps.csv</a>. При цитировании ссылка на ServerCalc обязательна (CC BY 4.0)
           </p>
