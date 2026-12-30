@@ -104,7 +104,7 @@ export function GET() {
     out.push(`${p.benefit} Код ${promoPeriod(p)}. Условия сверены ${dmy(p.verifiedAt)}.`);
     out.push(`Как применить: ${p.mechanics}.`);
     (p.conditions || []).forEach((c) => out.push(`- ${c}`));
-    if (cheapest) out.push(`Пример: ${cheapest.name} за ${price(cheapest.priceRub)} в месяц. Первое пополнение на ${price(3000)} с промокодом даёт на балансе ${price(3000 + bonusOf(p, 3000))}.`);
+    if (cheapest) out.push(`Пример: ${cheapest.name} за ${price(cheapest.priceRub)} в месяц. Первое пополнение на ${price(p.bonusCap || 3000)} с промокодом даёт на балансе ${price((p.bonusCap || 3000) + bonusOf(p, p.bonusCap || 3000))}.`);
     out.push('');
   }
 
