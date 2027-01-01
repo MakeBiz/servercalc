@@ -56,6 +56,19 @@ export default function ProxyHub() {
         </p>
       </PageHead>
 
+      {H.byType && (
+        <section className="section paper-alt" id="po-tipam">
+          <div className="wrap">
+            <div className="eyebrow">
+              <span className="label">Цены по типам</span>
+            </div>
+            <h2>{H.byType.title}</h2>
+            <p className="faint" style={{ marginBottom: 20 }}>{H.byType.note}</p>
+            <SimpleTable cols={H.byType.cols} rows={H.byType.rows} />
+          </div>
+        </section>
+      )}
+
       <section className="section paper">
         <div className="wrap">
           <div className="grid-2">

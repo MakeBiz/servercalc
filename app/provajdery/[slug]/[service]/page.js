@@ -51,6 +51,40 @@ function Extra({ x }) {
   );
 }
 
+// Первый экран (01.01.2027, Цикл 28.12): 2-3 ходовых тарифа с ценой и кнопкой, поле top в data/provider-services.json
+function TopPicks({ top, provider, campaign }) {
+  const promo = promoFor(provider.slug);
+  return (
+    <div className="mt" style={{ maxWidth: 900 }}>
+      <h2 style={{ fontSize: '1.2rem', marginBottom: 12 }}>{top.title}</h2>
+      <div className="cards cards-3">
+        {top.items.map((it) => (
+          <div key={it.name} className="card">
+            <div className="card-top">
+              <span className="badge">{it.name}</span>
+            </div>
+            <p className="td-price" style={{ fontSize: '1.15rem', margin: '4px 0' }}>{it.price}</p>
+            <p className="faint" style={{ margin: 0 }}>{it.year}, {it.spec}</p>
+            <div className="row" style={{ marginTop: 12 }}>
+              <OutLink provider={provider} campaign={`${campaign}_top`} content={it.content} className="btn btn-brass btn-sm">
+                {promo ? `Заказать с промокодом ${promo.code}` : `Заказать в ${provider.name}`}
+              </OutLink>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="faint" style={{ margin: '12px 0 0' }}>
+        {top.note}.{' '}
+        {top.calc && (
+          <Link href={top.calc.href} className="link-brass">
+            {top.calc.label}
+          </Link>
+        )}
+      </p>
+    </div>
+  );
+}
+
 function Table({ s }) {
   const head = (
     <thead>
@@ -160,6 +194,7 @@ export default async function ServicePage({ params }) {
           </>
         }
       >
+        {s.top && <TopPicks top={s.top} provider={provider} campaign={campaign} />}
         <div className="row mt">
           <OutLink provider={provider} campaign={campaign} className="btn btn-brass">
             Подключить в {provider.name}
